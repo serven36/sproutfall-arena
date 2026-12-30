@@ -176,7 +176,7 @@
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-size:.7rem; font-weight:900; color:#17301f; text-shadow:0 1px 0 rgba(255,255,255,.6);
   }
-  .spells{ display:grid; grid-template-columns:repeat(4,1fr) auto; gap:8px; }
+  .spells{ display:grid; grid-template-columns:98px repeat(4,1fr) auto; gap:8px; }
   .spell{
     position:relative; text-align:left; border:2px solid var(--line); background:var(--panel2);
     border-radius:14px; padding:8px 9px 7px; color:var(--ink);
@@ -185,6 +185,8 @@
   }
   .spell:hover:not(:disabled){ transform:translateY(-2px); }
   .spell.selected{ border-color:var(--amber); background:var(--panel); box-shadow:0 0 0 3px rgba(242,169,59,.4); }
+  .spell.move{ border-color:var(--blue); background:rgba(61,143,209,.14); }
+  .spell.move.selected{ border-color:var(--blue); background:rgba(61,143,209,.28); box-shadow:0 0 0 3px rgba(61,143,209,.45); }
   .spell:disabled{ opacity:.45; cursor:not-allowed; }
   .spell .icon{
     flex:0 0 auto; width:38px; height:38px; border-radius:11px;
@@ -192,7 +194,7 @@
   }
   .spell .icon svg{ width:24px; height:24px; }
   .spell .meta{ line-height:1.12; min-width:0; }
-  .spell .meta b{ display:block; font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spell .meta b{ display:block; font-size:.86rem; line-height:1.1; }
   .spell .meta span{ font-size:.72rem; color:var(--muted); font-weight:900; display:block; }
   .spell .key{
     position:absolute; top:5px; right:7px; font-size:.65rem; font-weight:900;
@@ -291,7 +293,7 @@
     <div>
       <section class="card arena-card" aria-label="Battle arena">
         <div class="arena-holder" id="arenaHolder">
-          <canvas id="board" role="img" aria-label="Isometric battle grid. Tap a blue tile to move. Tap a spell, then tap a target."></canvas>
+          <canvas id="board" role="img" aria-label="Isometric battle grid. Tap Move, then a blue tile. Tap a spell, then tap a target."></canvas>
           <div class="banner" id="banner" aria-live="polite"></div>
           <div class="turn-timer" id="turnTimer" role="timer" aria-label="40 seconds left this turn">
             <div class="timer-main">
@@ -337,7 +339,7 @@
         <details class="help" id="helpBox">
           <summary>How to play</summary>
           <ul>
-            <li><b>Blue tiles</b> show where you can walk. Tap one to move. Each step costs 1 MP.</li>
+            <li>Heroes get <b>6 AP</b> and <b>3 MP</b> each turn. Tap <b>Move</b>, then a <b>blue tile</b>. Each step costs 1 MP. Tap a further tile to move as far as your MP allows.</li>
             <li><b>Pick a spell</b> below the arena. Orange tiles are in range. Tap a target to cast.</li>
             <li>Spells cost <b>AP</b>. You can move and cast in any order.</li>
             <li>Trees and rocks block shots. Ponds block walking.</li>
@@ -365,6 +367,7 @@ var OBSTACLES = {
 var TALL = { tree:true, rock:true };
 
 var ICONS = {
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',
   spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 L5 13 h5 l-2 9 9-12 h-5 z" fill="currentColor" stroke="none"/></svg>',
   flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 6.5 13 4 12 2z"/><path d="M12 22a6.5 6.5 0 0 1-6.5-6.5C5.5 11 9 8 10 4c2.5 2 3 4.5 3 6.5C14.5 9 15.5 7.5 16 6c1.8 2.4 2.5 5 2.5 9.5A6.5 6.5 0 0 1 12 22z" opacity=".55"/></svg>',
   leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z" fill="currentColor" stroke="none" opacity=".9"/><path d="M5 19C8 14 12 10 17 7" stroke="#fff"/></svg>',
@@ -407,9 +410,9 @@ var SPELLBOOK = {
 };
 
 var ROSTER = [
-  {key:"milo", name:"Milo", role:"Sprout Mage", team:"hero", hp:125, ap:6, mp:4, init:14, x:1, y:3,
+  {key:"milo", name:"Milo", role:"Sprout Mage", team:"hero", hp:125, ap:6, mp:3, init:14, x:1, y:3,
    skin:"#f2c49b", body:"#3d9d63", dark:"#2c7a4b", hat:"sprout", hair:"#6b4a2f"},
-  {key:"tova", name:"Tova", role:"Acorn Archer", team:"hero", hp:110, ap:6, mp:5, init:11, x:1, y:5,
+  {key:"tova", name:"Tova", role:"Acorn Archer", team:"hero", hp:110, ap:6, mp:3, init:11, x:1, y:5,
    skin:"#c98a5e", body:"#e8843c", dark:"#c96a28", hat:"hood", hair:"#3a2a1e"},
   {key:"imp", name:"Moss Imp", role:"Snapper", team:"enemy", hp:72, ap:6, mp:4, init:12, x:9, y:2,
    skin:"#9cc46a", body:"#5d8a4a", dark:"#46683a", hat:"horns", hair:"#46683a"},
@@ -558,7 +561,7 @@ function newGame(){
   document.getElementById("overlay").classList.remove("show");
   document.getElementById("log").innerHTML = "";
   addLog("Battle starts. Milo goes first.", "turn");
-  addLog("Tap a blue tile to move. Or pick a spell.");
+  addLog("Milo has 6 AP and 3 MP. Tap Move, then a blue tile. Or pick a spell.");
   startTurn(true);
 }
 function addLog(text, cls){
@@ -738,6 +741,10 @@ async function moveUnit(unit, tx, ty){
   var path = pathTo(seen, tx, ty);
   unit.mp -= node.d;
   unit.x = tx; unit.y = ty;
+  if (unit.team === "hero"){
+    addLog(unit.name + " moves " + node.d + (node.d === 1 ? " tile" : " tiles") +
+           ". " + unit.mp + " MP left.", "good");
+  }
   busy = true; updateUI();
   await animateMove(unit, path);
   busy = unit.team !== "hero";
@@ -1333,9 +1340,11 @@ function render(now){
       var n = reach[k];
       if (n.d === 0) return;
       var p = iso(n.x, n.y);
-      diamond(p.x, p.y, view.tw*0.94, view.th*0.94);
-      ctx.fillStyle = "rgba(61,143,209,.38)"; ctx.fill();
-      ctx.strokeStyle = "rgba(61,143,209,.8)"; ctx.lineWidth = 1.4; ctx.stroke();
+      diamond(p.x, p.y, view.tw*0.96, view.th*0.96);
+      ctx.fillStyle = "rgba(30,125,220,.58)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2.2, view.tw*0.05), 0, Math.PI*2); ctx.fill();
     });
     if (hover && reach[key(hover.x,hover.y)] && reach[key(hover.x,hover.y)].d > 0){
       var path = pathTo(reach, hover.x, hover.y);
@@ -1505,6 +1514,21 @@ function updateUI(){
   var box = document.getElementById("spells");
   box.innerHTML = "";
   var playerTurn = u.team === "hero" && !busy && !gameOver;
+  var moveBtn = document.createElement("button");
+  moveBtn.type = "button";
+  moveBtn.className = "spell move" + (!selectedSpell ? " selected" : "");
+  moveBtn.disabled = !playerTurn || u.mp <= 0;
+  moveBtn.setAttribute("aria-pressed", !selectedSpell ? "true" : "false");
+  moveBtn.innerHTML =
+    '<span class="icon" style="background:#3d8fd1">' + ICONS.move + "</span>" +
+    '<span class="meta"><b>Move</b><span>' + u.mp + " MP left</span><span>" +
+    (u.mp > 0 ? "Blue tiles" : "No moves") + "</span></span>";
+  moveBtn.addEventListener("click", function(){
+    selectedSpell = null;
+    beep(520, .07, "triangle", .035);
+    updateUI();
+  });
+  box.appendChild(moveBtn);
   u.spells.forEach(function(sp, idx){
     var btn = document.createElement("button");
     btn.type = "button";
@@ -1569,8 +1593,8 @@ function updateHint(){
           extra = " Hit " + t.name + " for " + sp.dmg[0] + " to " + sp.dmg[1] + " damage.";
       }
     }
-    hint.innerHTML = "<b>" + sp.name + " picked.</b> Tap an orange tile." + extra +
-                     " Tap the spell again to cancel.";
+    hint.innerHTML = "<b>" + sp.name + " picked.</b> Tap an orange tile to cast." + extra +
+                     " Tap a blue tile to move instead. Or tap Move to cancel.";
     return;
   }
   if (hover){
@@ -1586,8 +1610,22 @@ function updateHint(){
       hint.innerHTML = "<b>Move here.</b> It costs " + node.d + " MP. You have " + u.mp + " MP.";
       return;
     }
+    if (!OBSTACLES[key(hover.x, hover.y)] && u.mp > 0 &&
+        (hover.x !== u.x || hover.y !== u.y)){
+      var farNode = bfs(u, COLS * ROWS)[key(hover.x, hover.y)];
+      if (farNode && farNode.d > u.mp){
+        hint.innerHTML = "<b>Move closer.</b> Tap to move " + u.mp +
+                         (u.mp === 1 ? " tile" : " tiles") + " toward there.";
+        return;
+      }
+    }
   }
-  hint.innerHTML = "<b>" + u.name + " to act.</b> Tap a blue tile to move. Or pick a spell below.";
+  if (u.mp <= 0){
+    hint.innerHTML = "<b>" + u.name + " to act.</b> No MP left. Pick a spell or end the turn.";
+    return;
+  }
+  hint.innerHTML = "<b>" + u.name + " to act.</b> " + u.ap + " AP and " + u.mp +
+                   " MP left. Tap Move, then a blue tile. Or pick a spell.";
 }
 function pickSpell(sp){
   var u = active();
@@ -1620,18 +1658,29 @@ canvas.addEventListener("click", async function(evt){
   var t = tileFromScreen(p.x, p.y);
   if (!t) return;
   hover = t;
+  var reach = bfs(u, u.mp);
+  var node = reach[key(t.x, t.y)];
+  var target = unitAt(t.x, t.y);
   if (selectedSpell){
     var sp = selectedSpell;
+    var validTarget = canCastAt(u, sp, t.x, t.y) && (sp.aoe ||
+      (sp.kind === "heal" ? !!(target && target.team === "hero")
+                          : !!(target && target.team === "enemy")));
+    /* Tapping a reachable empty tile moves, even with a spell picked. */
+    if (!validTarget && node && node.d > 0 && !target){
+      selectedSpell = null;
+      await moveUnit(u, t.x, t.y);
+      return;
+    }
     if (!canCastAt(u, sp, t.x, t.y)){
-      addLog(sp.name + " cannot reach that tile.");
+      addLog(sp.name + " cannot reach that tile. Tap Move, then a blue tile to walk.");
       beep(200, .12, "square", .04);
       updateHint();
       return;
     }
-    var target = unitAt(t.x, t.y);
     if (sp.kind === "heal"){
       if (!target || target.team !== "hero"){
-        addLog("Pick a hero to heal.");
+        addLog("Pick a hero to heal. Or tap a blue tile to move.");
         updateHint(); return;
       }
       if (target.hp >= target.maxHp){
@@ -1640,24 +1689,36 @@ canvas.addEventListener("click", async function(evt){
       }
     }
     if (sp.kind === "damage" && !sp.aoe && (!target || target.team !== "enemy")){
-      addLog("Pick a monster to hit.");
+      addLog("Pick a monster to hit. Or tap a blue tile to move.");
       updateHint(); return;
     }
     await castSpell(u, sp, t.x, t.y);
     return;
   }
-  var reach = bfs(u, u.mp);
-  var node = reach[key(t.x, t.y)];
   if (node && node.d > 0){
     await moveUnit(u, t.x, t.y);
-  } else if (unitAt(t.x,t.y) && unitAt(t.x,t.y) !== u){
+  } else if (target && target !== u){
     updateHint();
   } else if (OBSTACLES[key(t.x,t.y)]){
-    addLog("That tile is blocked.");
+    addLog("That tile is blocked. Tap a blue tile to move.");
     beep(200, .12, "square", .04);
-  } else if (t.x !== u.x || t.y !== u.y){
-    addLog("Too far. " + u.name + " has " + u.mp + " MP left.");
+  } else if (t.x === u.x && t.y === u.y){
+    addLog(u.name + " is already there. Tap a blue tile to move.");
+  } else if (u.mp <= 0){
+    addLog("No MP left. Cast a spell or end the turn.");
     beep(200, .12, "square", .04);
+  } else {
+    /* Further than MP allows. Move as far toward it as MP allows. */
+    var farSeen = bfs(u, COLS * ROWS);
+    var farNode2 = farSeen[key(t.x, t.y)];
+    if (farNode2 && farNode2.d > u.mp){
+      var farPath = pathTo(farSeen, t.x, t.y);
+      var dest = farPath[u.mp];
+      await moveUnit(u, dest.x, dest.y);
+    } else {
+      addLog("No path there. Tap a blue tile to move.");
+      beep(200, .12, "square", .04);
+    }
   }
 });
 canvas.addEventListener("contextmenu", function(evt){
