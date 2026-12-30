@@ -106,6 +106,40 @@
     opacity:0; pointer-events:none; transition:all .25s ease; white-space:nowrap; z-index:5;
   }
   .banner.show{ opacity:1; transform:translate(-50%,0); }
+  .turn-timer{
+    position:absolute; top:10px; right:10px; z-index:5; pointer-events:none;
+    width:96px; padding:7px 10px 8px; text-align:center;
+    background:rgba(24,44,34,.9); color:#fff;
+    border:2px solid rgba(255,255,255,.35); border-radius:16px;
+    box-shadow:0 6px 18px rgba(18,36,28,.35);
+    transition:background .2s ease, opacity .2s ease;
+  }
+  .timer-main{ display:flex; align-items:baseline; justify-content:center; gap:4px; line-height:1; }
+  .timer-main svg{ width:17px; height:17px; align-self:center; color:var(--amber); flex:0 0 auto; }
+  .timer-main b{
+    font-family:"Baloo 2",sans-serif; font-size:1.65rem; font-weight:800;
+    font-variant-numeric:tabular-nums; min-width:1.35em;
+  }
+  .timer-unit{ font-size:.72rem; font-weight:900; opacity:.85; }
+  .timer-bar{
+    height:6px; margin-top:6px; border-radius:999px; overflow:hidden;
+    background:rgba(255,255,255,.22);
+  }
+  .timer-bar i{
+    display:block; height:100%; width:100%; border-radius:999px;
+    background:linear-gradient(90deg,#7ed491,var(--amber));
+    transition:width .1s linear;
+  }
+  .timer-label{ margin-top:4px; font-size:.68rem; font-weight:900; opacity:.88; white-space:nowrap; }
+  .turn-timer.warning{
+    background:rgba(150,32,26,.94); border-color:rgba(255,190,170,.8);
+    animation:timerPulse .5s ease-in-out infinite alternate;
+  }
+  .turn-timer.warning .timer-main svg{ color:#ffd9d2; }
+  .turn-timer.warning .timer-bar i{ background:#ffb3a3; }
+  .turn-timer.paused{ opacity:.62; }
+  .turn-timer.paused .timer-bar i{ background:rgba(255,255,255,.55); }
+  @keyframes timerPulse{ from{ transform:scale(1); } to{ transform:scale(1.06); } }
   .overlay{
     position:absolute; inset:0; z-index:6; display:none;
     align-items:center; justify-content:center; text-align:center;
@@ -228,6 +262,10 @@
     .turn-slot canvas{ width:32px; height:32px; }
     .turn-slot .who span{ font-size:.65rem; }
     .turnbar .round{ padding:4px 8px; }
+    .turn-timer{ width:82px; top:8px; right:8px; padding:6px 8px 7px; border-radius:14px; }
+    .timer-main b{ font-size:1.35rem; }
+    .timer-main svg{ width:14px; height:14px; }
+    .banner{ top:78px; }
   }
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; }
@@ -255,6 +293,14 @@
         <div class="arena-holder" id="arenaHolder">
           <canvas id="board" role="img" aria-label="Isometric battle grid. Tap a blue tile to move. Tap a spell, then tap a target."></canvas>
           <div class="banner" id="banner" aria-live="polite"></div>
+          <div class="turn-timer" id="turnTimer" role="timer" aria-label="40 seconds left this turn">
+            <div class="timer-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+              <b id="timerNum">40</b><span class="timer-unit">sec</span>
+            </div>
+            <div class="timer-bar" aria-hidden="true"><i id="timerBar"></i></div>
+            <div class="timer-label" id="timerLabel">Your turn</div>
+          </div>
           <div class="overlay" id="overlay">
             <div class="box">
               <h2 id="overlayTitle">Victory</h2>
@@ -296,6 +342,7 @@
             <li>Spells cost <b>AP</b>. You can move and cast in any order.</li>
             <li>Trees and rocks block shots. Ponds block walking.</li>
             <li>Frost Snare slows the target. Vine Lash pushes the target back.</li>
+            <li>You have <b>40 seconds</b> per hero turn. The timer turns red under 10 seconds. At zero, your turn ends.</li>
             <li>Press <b>End turn</b> when you are done. Keys 1 to 4 pick spells. Space ends the turn.</li>
             <li>Win by knocking out all three monsters.</li>
           </ul>
@@ -378,6 +425,10 @@ var selectedSpell = null;  /* spell object or null */
 var particles = [], floaters = [], projectiles = [];
 var busy = false, gameOver = false, gameGen = 0;
 var soundOn = true, audioCtx = null;
+var TURN_TIME = 40;
+var timerRemaining = TURN_TIME;
+var timerLast = null;
+var timerBeepSecond = null;
 
 var canvas = document.getElementById("board");
 var ctx = canvas.getContext("2d");
@@ -527,11 +578,71 @@ function showBanner(text){
   bannerTimer = setTimeout(function(){ b.classList.remove("show"); }, 1500);
 }
 
+/* ---------- Turn timer ---------- */
+function timerRunning(){
+  return !!(state && !gameOver && active() && active().alive && active().team === "hero");
+}
+function updateTimerDisplay(){
+  var el = document.getElementById("turnTimer");
+  if (!el) return;
+  var secs = Math.max(0, Math.ceil(timerRemaining));
+  document.getElementById("timerNum").textContent = secs;
+  document.getElementById("timerBar").style.width =
+    Math.max(0, Math.min(100, timerRemaining / TURN_TIME * 100)) + "%";
+  var running = timerRunning();
+  el.classList.toggle("warning", running && timerRemaining <= 10);
+  el.classList.toggle("paused", !running);
+  document.getElementById("timerLabel").textContent = gameOver
+    ? "Battle over"
+    : (running ? "Your turn" : "Enemy. Paused");
+  el.setAttribute("aria-label", running
+    ? secs + " seconds left this turn"
+    : "Turn timer paused");
+}
+function resetTurnTimer(){
+  timerRemaining = TURN_TIME;
+  timerLast = performance.now();
+  timerBeepSecond = null;
+  updateTimerDisplay();
+}
+function tickTimer(){
+  var now = performance.now();
+  if (timerLast === null) timerLast = now;
+  var dt = (now - timerLast) / 1000;
+  timerLast = now;
+  if (!timerRunning()){ updateTimerDisplay(); return; }
+  timerRemaining -= dt;
+  if (timerRemaining <= 5 && timerRemaining > 0){
+    var secs = Math.ceil(timerRemaining);
+    if (secs !== timerBeepSecond){
+      timerBeepSecond = secs;
+      beep(880, .07, "triangle", .04);
+    }
+  }
+  if (timerRemaining <= 0){
+    timerRemaining = 0;
+    updateTimerDisplay();
+    /* If a move or spell animation is still playing, end the turn
+       on the next tick after it finishes. */
+    if (!busy && !gameOver){
+      var u = active();
+      addLog("Time up. " + u.name + "'s turn ends.", "turn");
+      showBanner("Time up");
+      beep(220, .22, "triangle", .06);
+      selectedSpell = null;
+      advanceTurn();
+    }
+    return;
+  }
+  updateTimerDisplay();
+}
+
 /* ---------- Turn flow ---------- */
 function startTurn(first){
   if (gameOver) return;
   var u = active();
   if (!u.alive){ advanceTurn(); return; }
+  resetTurnTimer();
   u.ap = u.maxAp;
   u.mp = Math.max(1, u.maxMp - u.mpPenalty);
   if (u.mpPenalty > 0) addLog(u.name + " is slowed. MP is " + u.mp + " this turn.");
@@ -577,6 +688,7 @@ function checkGameOver(){
   var foes = state.units.some(function(u){ return u.team!=="hero" && u.alive; });
   if (heroes && foes) return false;
   gameOver = true; busy = true;
+  updateTimerDisplay();
   var win = heroes;
   setTimeout(function(){
     document.getElementById("overlayTitle").textContent = win ? "Victory" : "Defeat";
@@ -1437,6 +1549,7 @@ function updateUI(){
     portrait(cv, unit);
   });
   updateHint();
+  updateTimerDisplay();
 }
 function updateHint(){
   var hint = document.getElementById("hint");
@@ -1617,6 +1730,7 @@ window.addEventListener("resize", resize);
 
 resize();
 newGame();
+setInterval(tickTimer, 100);
 requestAnimationFrame(render);
 </script>
 </body>
