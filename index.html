@@ -279,7 +279,7 @@
   <header class="top">
     <div class="title">
       <h1>Sproutfall <span class="leaf">Arena</span></h1>
-      <p>A tiny turn based tactics prototype. Beat the monsters. Keep your heroes standing.</p>
+      <p>2v2 turn based tactics. Two heroes vs two bots. Keep your heroes standing.</p>
     </div>
     <div class="top-actions">
       <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
@@ -339,14 +339,14 @@
         <details class="help" id="helpBox">
           <summary>How to play</summary>
           <ul>
-            <li>Heroes get <b>6 AP</b> and <b>3 MP</b> each turn. Tap <b>Move</b>, then a <b>blue tile</b>. Each step costs 1 MP. Tap a further tile to move as far as your MP allows.</li>
+            <li>Every fighter gets <b>6 AP</b> and <b>3 MP</b> each turn. Tap <b>Move</b>, then a <b>blue tile</b>. Each step costs 1 MP. Tap a further tile to move as far as your MP allows.</li>
             <li><b>Pick a spell</b> below the arena. Orange tiles are in range. Tap a target to cast.</li>
             <li>Spells cost <b>AP</b>. You can move and cast in any order.</li>
             <li>Trees and rocks block shots. Ponds block walking.</li>
             <li>Frost Snare slows the target. Vine Lash pushes the target back.</li>
             <li>You have <b>40 seconds</b> per hero turn. The timer turns red under 10 seconds. At zero, your turn ends.</li>
             <li>Press <b>End turn</b> when you are done. Keys 1 to 4 pick spells. Space ends the turn.</li>
-            <li>Win by knocking out all three monsters.</li>
+            <li>This game is <b>2v2 only</b>. Win by knocking out both enemy bots.</li>
           </ul>
         </details>
       </section>
@@ -395,17 +395,13 @@ var SPELLBOOK = {
     spell({id:"vine", name:"Vine Lash", icon:"vine", color:"#4c9a52", ap:2, min:1, max:3, kind:"damage", dmg:[10,15], push:1, blurb:"10 to 15 damage. Push back"}),
     spell({id:"berry", name:"Berry Snack", icon:"berry", color:"#d95f8e", ap:3, min:0, max:3, kind:"heal", heal:[18,26], target:"ally", cooldown:2, blurb:"Heal 18 to 26"})
   ],
-  imp:[
-    spell({id:"bite", name:"Snap Bite", icon:"bite", color:"#5d8a4a", ap:3, min:1, max:1, kind:"damage", dmg:[10,15], blurb:"Bite"}),
-    spell({id:"spit", name:"Moss Spit", icon:"leaf", color:"#7aa64f", ap:3, min:2, max:4, kind:"damage", dmg:[9,14], blurb:"Spit"})
-  ],
   brute:[
-    spell({id:"slam", name:"Big Slam", icon:"rock", color:"#8a7a68", ap:4, min:1, max:1, kind:"damage", dmg:[18,25], blurb:"Slam"}),
-    spell({id:"toss", name:"Rock Toss", icon:"rock", color:"#a08a70", ap:3, min:2, max:5, kind:"damage", dmg:[11,16], blurb:"Toss"})
+    spell({id:"slam", name:"Big Slam", icon:"rock", color:"#8a7a68", ap:4, min:1, max:1, kind:"damage", dmg:[22,30], blurb:"Slam"}),
+    spell({id:"toss", name:"Rock Toss", icon:"rock", color:"#a08a70", ap:3, min:2, max:5, kind:"damage", dmg:[14,20], blurb:"Toss"})
   ],
   sprite:[
-    spell({id:"thorn", name:"Thorn Dart", icon:"thorn", color:"#c95f8a", ap:3, min:1, max:5, kind:"damage", dmg:[10,16], blurb:"Dart"}),
-    spell({id:"pollen", name:"Pollen Mend", icon:"leaf", color:"#3d9d63", ap:3, min:0, max:4, kind:"heal", heal:[16,24], target:"ally", cooldown:2, blurb:"Heal"})
+    spell({id:"thorn", name:"Thorn Dart", icon:"thorn", color:"#c95f8a", ap:3, min:1, max:5, kind:"damage", dmg:[14,20], blurb:"Dart"}),
+    spell({id:"pollen", name:"Pollen Mend", icon:"leaf", color:"#3d9d63", ap:3, min:0, max:4, kind:"heal", heal:[18,26], target:"ally", cooldown:2, blurb:"Heal"})
   ]
 };
 
@@ -414,11 +410,9 @@ var ROSTER = [
    skin:"#f2c49b", body:"#3d9d63", dark:"#2c7a4b", hat:"sprout", hair:"#6b4a2f"},
   {key:"tova", name:"Tova", role:"Acorn Archer", team:"hero", hp:110, ap:6, mp:3, init:11, x:1, y:5,
    skin:"#c98a5e", body:"#e8843c", dark:"#c96a28", hat:"hood", hair:"#3a2a1e"},
-  {key:"imp", name:"Moss Imp", role:"Snapper", team:"enemy", hp:72, ap:6, mp:4, init:12, x:9, y:2,
-   skin:"#9cc46a", body:"#5d8a4a", dark:"#46683a", hat:"horns", hair:"#46683a"},
-  {key:"brute", name:"Pebble Brute", role:"Big and slow", team:"enemy", hp:145, ap:6, mp:3, init:7, x:9, y:4,
+  {key:"brute", name:"Pebble Brute", role:"Enemy bot. Big and slow", team:"enemy", hp:130, ap:6, mp:3, init:8, x:9, y:3,
    skin:"#b8a894", body:"#8a7a68", dark:"#6e6050", hat:"rock", hair:"#6e6050", big:1.18},
-  {key:"sprite", name:"Thorn Sprite", role:"Dart thrower", team:"enemy", hp:82, ap:6, mp:5, init:10, x:9, y:6,
+  {key:"sprite", name:"Thorn Sprite", role:"Enemy bot. Dart thrower", team:"enemy", hp:105, ap:6, mp:3, init:12, x:9, y:5,
    skin:"#f4b8c9", body:"#c95f8a", dark:"#a84a70", hat:"petals", hair:"#a84a70"}
 ];
 
@@ -560,7 +554,7 @@ function newGame(){
   particles = []; floaters = []; projectiles = [];
   document.getElementById("overlay").classList.remove("show");
   document.getElementById("log").innerHTML = "";
-  addLog("Battle starts. Milo goes first.", "turn");
+  addLog("2v2 battle starts. Two heroes vs two bots. Milo goes first.", "turn");
   addLog("Milo has 6 AP and 3 MP. Tap Move, then a blue tile. Or pick a spell.");
   startTurn(true);
 }
@@ -696,8 +690,8 @@ function checkGameOver(){
   setTimeout(function(){
     document.getElementById("overlayTitle").textContent = win ? "Victory" : "Defeat";
     document.getElementById("overlayText").textContent = win
-      ? "All monsters are knocked out. The meadow is safe."
-      : "Your heroes are knocked out. The monsters win this time.";
+      ? "Both enemy bots are knocked out. The meadow is safe."
+      : "Your heroes are knocked out. The enemy bots win this time.";
     var standing = state.units.filter(function(u){ return u.team==="hero" && u.alive; })
       .map(function(u){ return u.name + " " + u.hp + " HP"; }).join(". ");
     document.getElementById("overlayStats").textContent =
@@ -1689,7 +1683,7 @@ canvas.addEventListener("click", async function(evt){
       }
     }
     if (sp.kind === "damage" && !sp.aoe && (!target || target.team !== "enemy")){
-      addLog("Pick a monster to hit. Or tap a blue tile to move.");
+      addLog("Pick an enemy bot to hit. Or tap a blue tile to move.");
       updateHint(); return;
     }
     await castSpell(u, sp, t.x, t.y);
