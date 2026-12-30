@@ -344,6 +344,7 @@
             <li>Spells cost <b>AP</b>. You can move and cast in any order.</li>
             <li>Trees and rocks block shots. Ponds block walking.</li>
             <li>Frost Snare slows the target. Vine Lash pushes the target back.</li>
+            <li>Push a fighter into a <b>stone, tree, object, arena edge or another fighter</b> and the push is blocked. They take <b>12 pushback damage</b> for each blocked push cell.</li>
             <li>You have <b>40 seconds</b> per hero turn. The timer turns red under 10 seconds. At zero, your turn ends.</li>
             <li>Press <b>End turn</b> when you are done. Keys 1 to 4 pick spells. Space ends the turn.</li>
             <li>This game is <b>2v2 only</b>. Win by knocking out both enemy bots.</li>
@@ -392,7 +393,7 @@ var SPELLBOOK = {
   tova:[
     spell({id:"acorn", name:"Acorn Shot", icon:"arrow", color:"#b07a3f", ap:3, min:2, max:7, kind:"damage", dmg:[16,24], blurb:"16 to 24 damage. Long range"}),
     spell({id:"double", name:"Double Tap", icon:"double", color:"#8a63c9", ap:4, min:2, max:6, kind:"damage", dmg:[22,32], cooldown:2, blurb:"22 to 32 damage"}),
-    spell({id:"vine", name:"Vine Lash", icon:"vine", color:"#4c9a52", ap:2, min:1, max:3, kind:"damage", dmg:[10,15], push:1, blurb:"10 to 15 damage. Push back"}),
+    spell({id:"vine", name:"Vine Lash", icon:"vine", color:"#4c9a52", ap:2, min:1, max:3, kind:"damage", dmg:[10,15], push:1, blurb:"10 to 15 damage. Push back. Blocked +12"}),
     spell({id:"berry", name:"Berry Snack", icon:"berry", color:"#d95f8e", ap:3, min:0, max:3, kind:"heal", heal:[18,26], target:"ally", cooldown:2, blurb:"Heal 18 to 26"})
   ],
   brute:[
@@ -508,6 +509,44 @@ function spellTargets(caster, sp){
     if (sp.aoe) return canCastAt(caster, sp, u.x, u.y);
     return u.team !== caster.team && canCastAt(caster, sp, u.x, u.y);
   });
+}
+
+/* ---------- Pushback damage ---------- */
+var PUSHBACK_DMG_PER_CELL = 12;
+function blockerLabel(x, y, target){
+  /* What stops a push into this tile? Null if the tile is free. */
+  if (!inGrid(x, y)) return "the arena edge";
+  var ob = OBSTACLES[key(x, y)];
+  if (ob === "rock") return "a stone";
+  if (ob === "tree") return "a tree";
+  if (ob === "pond") return "the pond";
+  if (ob === "shroom") return "a mushroom";
+  if (ob) return "an object";
+  var u = unitAt(x, y);
+  if (u && u !== target) return u.name;
+  return null;
+}
+function pushPreview(caster, sp, target, from){
+  /* Walk the push cell by cell. Cells the fighter cannot enter
+     because something blocks the way become pushback damage. */
+  var origin = from || caster;
+  var dx = Math.sign(target.x - origin.x), dy = Math.sign(target.y - origin.y);
+  if (Math.abs(target.x - origin.x) >= Math.abs(target.y - origin.y)) dy = 0; else dx = 0;
+  var result = { dx:dx, dy:dy, moved:0, blockedCells:0, damage:0, blocker:null,
+                 endX:target.x, endY:target.y };
+  if (!sp.push || (dx === 0 && dy === 0)) return result;
+  for (var step = 0; step < sp.push; step++){
+    var nx = result.endX + dx, ny = result.endY + dy;
+    var blocker = blockerLabel(nx, ny, target);
+    if (blocker){
+      result.blockedCells = sp.push - step;
+      result.blocker = blocker;
+      break;
+    }
+    result.endX = nx; result.endY = ny; result.moved++;
+  }
+  result.damage = result.blockedCells * PUSHBACK_DMG_PER_CELL;
+  return result;
 }
 
 /* ---------- Sound ---------- */
@@ -757,9 +796,25 @@ function spawnParticles(gx, gy, color, n, spread){
     });
   }
 }
-function addFloater(gx, gy, text, color){
+function addFloater(gx, gy, text, color, lift){
   var p = iso(gx, gy);
-  floaters.push({ x:p.x, y:p.y - view.th*1.9, text:text, color:color, life:1 });
+  floaters.push({ x:p.x, y:p.y - view.th*(1.9 + (lift || 0)), text:text, color:color, life:1 });
+}
+function animateBump(unit, dx, dy){
+  /* Short lunge into whatever blocked the push, then back. */
+  return new Promise(function(resolve){
+    var sx = unit.px, sy = unit.py;
+    var t0 = performance.now(), dur = 260;
+    function frame(now){
+      var t = Math.min(1, (now - t0) / dur);
+      var reach = Math.sin(t * Math.PI) * 0.38;
+      unit.px = sx + dx * reach;
+      unit.py = sy + dy * reach;
+      if (t < 1) requestAnimationFrame(frame);
+      else { unit.px = unit.x; unit.py = unit.y; resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
 }
 function burstConfetti(){
   var colors = ["#f2a93b","#3d9d63","#3d8fd1","#e0564b","#8a63c9"];
@@ -825,24 +880,45 @@ async function castSpell(caster, sp, tx, ty){
       addFloater(t.x, t.y, (crit ? "Crit " : "") + "-" + dmg, crit ? "#d98a1f" : "#c93a30");
       addLog(caster.name + " hits " + target.name + " for " + dmg + (crit ? ". Critical hit." : "."),
              target.team === "hero" ? "bad" : "good");
-      if (sp.slow && target.alive){
+      if (sp.slow && target.alive && target.hp > 0){
         target.mpPenalty = Math.max(target.mpPenalty, sp.slow);
         addLog(target.name + " is slowed.");
       }
-      if (sp.push && target.alive){
-        var dx = Math.sign(target.x - caster.x), dy = Math.sign(target.y - caster.y);
-        if (Math.abs(target.x-caster.x) >= Math.abs(target.y-caster.y)) dy = 0; else dx = 0;
-        var nx = target.x + dx*sp.push, ny = target.y + dy*sp.push;
-        if (!isBlocked(nx, ny, target)){
-          target.x = nx; target.y = ny;
-          animateMove(target, [{x:target.px,y:target.py},{x:nx,y:ny}]);
-          addLog(target.name + " is pushed back.");
+      if (sp.push && target.alive && target.hp > 0){
+        var push = pushPreview(caster, sp, target);
+        var startX = target.x, startY = target.y;
+        if (push.moved > 0){
+          var pushPath = [{x:target.px, y:target.py}];
+          for (var pi = 1; pi <= push.moved; pi++){
+            pushPath.push({x:startX + push.dx*pi, y:startY + push.dy*pi});
+          }
+          target.x = push.endX; target.y = push.endY;
+          var movedAnim = animateMove(target, pushPath);
+          if (push.blockedCells > 0){
+            movedAnim.then(function(){ animateBump(target, push.dx, push.dy); });
+          }
+          addLog(target.name + " is pushed back " + push.moved +
+                 (push.moved === 1 ? " tile." : " tiles."));
+        }
+        if (push.blockedCells > 0){
+          if (push.moved === 0) animateBump(target, push.dx, push.dy);
+          target.hp = Math.max(0, target.hp - push.damage);
+          target.hitAt = performance.now();
+          spawnParticles(target.x, target.y, "#b8a894", 20, 4.5);
+          spawnParticles(target.x + push.dx, target.y + push.dy, "#8a7a68", 12, 3.5);
+          addFloater(target.x, target.y, "Pushback -" + push.damage, "#8a4a1f", 0.85);
+          addLog(target.name + " slams into " + push.blocker + ". " +
+                 push.damage + " pushback damage (" + push.blockedCells +
+                 (push.blockedCells === 1 ? " blocked cell" : " blocked cells") +
+                 " at " + PUSHBACK_DMG_PER_CELL + " each).",
+                 target.team === "hero" ? "bad" : "good");
+          beep(110, .2, "square", .055);
         }
       }
       if (target.hp <= 0 && target.alive){
         target.alive = false; target.deadAt = performance.now();
-        spawnParticles(t.x, t.y, "#ffffff", 22, 3.5);
-        addFloater(t.x, t.y, "KO", "#5d7266");
+        spawnParticles(target.x, target.y, "#ffffff", 22, 3.5);
+        addFloater(target.x, target.y, "KO", "#5d7266");
         addLog(target.name + " is knocked out.", target.team === "hero" ? "bad" : "good");
       }
     }
@@ -870,7 +946,8 @@ function bestAttackFrom(unit, from){
       if (!t.alive || t.team === unit.team) return;
       if (!canCastAt(unit, sp, t.x, t.y, from)) return;
       var avg = (sp.dmg[0] + sp.dmg[1]) / 2;
-      var score = avg + (t.hp <= sp.dmg[1] ? 40 : 0) + (1 - t.hp/t.maxHp) * 12;
+      if (sp.push) avg += pushPreview(unit, sp, t, from).damage;
+      var score = avg + (t.hp <= avg ? 40 : 0) + (1 - t.hp/t.maxHp) * 12;
       if (!best || score > best.score) best = { sp:sp, target:t, score:score };
     });
   });
@@ -1583,8 +1660,16 @@ function updateHint(){
       if (t && canCastAt(u, sp, hover.x, hover.y)){
         if (sp.kind === "heal" && t.team === "hero")
           extra = " Heal " + t.name + " for " + sp.heal[0] + " to " + sp.heal[1] + ".";
-        else if (sp.kind === "damage" && t.team === "enemy")
+        else if (sp.kind === "damage" && t.team === "enemy"){
           extra = " Hit " + t.name + " for " + sp.dmg[0] + " to " + sp.dmg[1] + " damage.";
+          if (sp.push){
+            var pv = pushPreview(u, sp, t);
+            if (pv.blockedCells > 0)
+              extra += " Push blocked by " + pv.blocker + ". Plus " + pv.damage + " pushback damage.";
+            else if (pv.moved > 0)
+              extra += " Pushes " + t.name + " back " + pv.moved + (pv.moved === 1 ? " tile." : " tiles.");
+          }
+        }
       }
     }
     hint.innerHTML = "<b>" + sp.name + " picked.</b> Tap an orange tile to cast." + extra +
