@@ -176,11 +176,11 @@
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-size:.7rem; font-weight:900; color:#17301f; text-shadow:0 1px 0 rgba(255,255,255,.6);
   }
-  .spells{ display:grid; grid-template-columns:98px repeat(4,1fr) auto; gap:8px; }
+  .spells{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
   .spell{
     position:relative; text-align:left; border:2px solid var(--line); background:var(--panel2);
     border-radius:14px; padding:8px 9px 7px; color:var(--ink);
-    display:flex; gap:8px; align-items:center; min-height:64px;
+    display:flex; gap:8px; align-items:center; min-height:74px;
     transition:all .12s ease; box-shadow:0 3px 0 rgba(0,0,0,.1);
   }
   .spell:hover:not(:disabled){ transform:translateY(-2px); }
@@ -210,7 +210,7 @@
     border:2px solid var(--amber-d); background:linear-gradient(180deg,#ffc15e,var(--amber));
     color:#4d2f05; border-radius:14px; padding:8px 20px;
     font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.08rem;
-    box-shadow:0 4px 0 var(--amber-d); transition:all .1s ease; min-height:64px;
+    box-shadow:0 4px 0 var(--amber-d); transition:all .1s ease; min-height:74px;
   }
   .endturn:hover:not(:disabled){ filter:brightness(1.05); }
   .endturn:active:not(:disabled){ transform:translateY(3px); box-shadow:0 1px 0 var(--amber-d); }
@@ -243,6 +243,31 @@
   details.help b{ color:var(--ink); }
   .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 
+
+  .pack-chips{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+  .pack-chips span{
+    background:var(--panel); border:2px solid var(--line); border-radius:999px;
+    padding:5px 11px; font-size:.8rem; font-weight:900; color:var(--muted);
+  }
+  .pack-chips b{ color:var(--ink); }
+  .tag{
+    display:inline-block; width:fit-content; border-radius:999px; padding:1px 7px; margin-top:2px;
+    font-size:.66rem; font-weight:900; color:#fff; letter-spacing:.02em;
+  }
+  .tag.fire{ background:#d95a3a; } .tag.water{ background:#3d8fd1; }
+  .tag.earth{ background:#8a6a3f; } .tag.air{ background:#7a9a3d; }
+  .spell.aura-on{ border-color:var(--green); box-shadow:0 0 0 3px rgba(61,157,99,.45); }
+  .spell .on-badge{
+    position:absolute; top:5px; right:7px; font-size:.65rem; font-weight:900;
+    color:#fff; background:var(--green); border-radius:999px; padding:1px 7px;
+  }
+  .res-row{ display:flex; gap:4px; flex-wrap:wrap; margin-top:3px; }
+  .res-chip{
+    font-size:.64rem; font-weight:900; border-radius:999px; padding:1px 6px;
+    background:var(--panel2); border:1.5px solid var(--line); color:var(--muted);
+  }
+  .res-chip.weak{ color:#c93a30; border-color:rgba(224,86,75,.55); }
+  .lock-note{ color:#c93a30 !important; }
   @media (max-width:920px){
     .layout{ grid-template-columns:1fr; }
     .side{ flex-direction:column; }
@@ -250,24 +275,76 @@
   }
   @media (max-width:640px){
     .wrap{ padding:10px 8px 20px; }
+    .pack-chips{ display:none; }
+    header.top{ margin-bottom:6px; gap:8px; }
+    .title h1{ font-size:1.4rem; }
+    .btn{ min-height:44px; padding:8px 13px; font-size:.85rem; }
+    .turnbar{ margin-bottom:8px; padding:6px; gap:5px; }
+    .arena-card{ padding:5px; }
+    .spellbar{ margin-top:8px; padding:8px; }
+    .active-line{ gap:7px; margin-bottom:7px; flex-wrap:nowrap; }
+    .active-line canvas{ width:38px; height:38px; }
+    .active-line .name b{ font-size:1rem; }
+    .active-line .name span{ font-size:.68rem; }
+    .pips{ margin-left:0; gap:2px; }
+    .pip{ width:11px; height:11px; border-width:1.5px; }
+    .pips .lab{ font-size:.65rem; margin:0 2px 0 5px; }
+    .hint{ font-size:.84rem; margin-top:7px; }
     .title p{ display:none; }
-    .spells{ grid-template-columns:1fr 1fr; }
-    .endturn{ grid-column:1 / -1; min-height:54px; font-size:1.15rem; }
-    .spell{ min-height:58px; }
+    .spells{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .endturn{ grid-column:auto; min-height:76px; font-size:.95rem; padding:6px 4px; }
+    .spell{
+      min-height:76px; padding:6px 4px; flex-direction:column;
+      align-items:center; text-align:center; gap:4px;
+    }
+    .spell .icon{ width:34px; height:34px; border-radius:9px; }
+    .spell .icon svg{ width:20px; height:20px; }
+    .spell .meta{ text-align:center; }
+    .spell .meta b{ font-size:.72rem; }
+    .spell .meta span{ font-size:.63rem; }
+    .spell .meta .blurb{ display:none; }
+    .spell .tag{ margin-left:auto; margin-right:auto; font-size:.58rem; padding:0 6px; }
     .spell .key{ display:none; }
     .pips .lab{ margin-left:6px; }
-    .hpwrap{ order:3; flex-basis:100%; max-width:none; }
-    .turn-slot .who b{ font-size:.72rem; }
+    .active-line .hpwrap{ display:none; }
+    .pips{ flex-wrap:nowrap; margin-left:auto; }
+    .active-line .name{ min-width:0; }
+    .turn-slot .who b{ font-size:.66rem; }
     .turnbar{ flex-wrap:wrap; overflow-x:visible; }
     .turn-arrow{ display:none; }
-    .turn-slot{ flex:1 1 28%; padding:3px 6px 3px 3px; gap:5px; min-width:0; }
-    .turn-slot canvas{ width:32px; height:32px; }
-    .turn-slot .who span{ font-size:.65rem; }
+    .turn-slot{ flex:1 1 0; padding:3px 4px 3px 2px; gap:3px; min-width:0; }
+    .turn-slot canvas{ width:24px; height:24px; }
+    .turnbar .round{ padding:4px 6px; font-size:.65rem; }
+    .turnbar .round b{ font-size:1rem; }
+    .turn-slot .who span{ font-size:.58rem; }
     .turnbar .round{ padding:4px 8px; }
     .turn-timer{ width:82px; top:8px; right:8px; padding:6px 8px 7px; border-radius:14px; }
     .timer-main b{ font-size:1.35rem; }
     .timer-main svg{ width:14px; height:14px; }
     .banner{ top:78px; }
+  }
+
+  @media (orientation:landscape) and (max-height:560px){
+    .wrap{ padding:8px 10px 14px; }
+    .title p{ display:none; }
+    .title h1{ font-size:1.35rem; }
+    .pack-chips{ display:none; }
+    .layout{ grid-template-columns:1fr; }
+    .layout > div:first-child{
+      display:grid; grid-template-columns:minmax(0,1fr) 308px; gap:10px; align-items:start;
+    }
+    .spellbar{ margin-top:0; padding:8px; }
+    .spells{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .spell{ min-height:56px; padding:6px; gap:6px; }
+    .spell .icon{ width:32px; height:32px; }
+    .spell .meta b{ font-size:.78rem; }
+    .spell .meta span{ font-size:.66rem; }
+    .spell .meta .blurb{ display:none; }
+    .endturn{ min-height:56px; font-size:1rem; }
+    .active-line canvas{ width:36px; height:36px; }
+    .hint{ font-size:.8rem; }
+    .turnbar{ margin-bottom:8px; padding:6px; }
+    .log{ max-height:150px; }
   }
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; }
@@ -279,13 +356,18 @@
   <header class="top">
     <div class="title">
       <h1>Sproutfall <span class="leaf">Arena</span></h1>
-      <p>2v2 turn based tactics. Two heroes vs two bots. Keep your heroes standing.</p>
+      <p>2v2 turn based tactics. Milo deals ranged damage. Tova heals and supports. Keep your heroes standing.</p>
     </div>
     <div class="top-actions">
       <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
       <button class="btn" id="restartBtn" type="button">Restart battle</button>
     </div>
   </header>
+
+  <div class="pack-chips" aria-label="Update pack features">
+    <span><b>New pack</b></span><span>Fire, water, earth, air</span><span>Glyph traps</span>
+    <span>Sprout turret</span><span>Aura</span><span>Swap places</span><span>AP and MP removal</span><span>Lock and dodge</span>
+  </div>
 
   <div class="turnbar" id="turnbar" aria-label="Turn order"></div>
 
@@ -343,10 +425,16 @@
             <li><b>Pick a spell</b> below the arena. Orange tiles are in range. Tap a target to cast.</li>
             <li>Spells cost <b>AP</b>. You can move and cast in any order.</li>
             <li>Trees and rocks block shots. Ponds block walking.</li>
-            <li>Frost Snare slows the target. Vine Lash pushes the target back.</li>
+            <li>Frost Snare and Sap Mist remove <b>MP</b> next turn. Dusk Drain removes <b>AP</b> next turn.</li>
+            <li>Spells have an <b>element</b>: fire, water, earth or air. Each fighter resists some elements and is weak to others. The hint shows damage after resistance before you cast.</li>
+            <li><b>Ember Glyph</b> places a trap on an empty tile. An enemy who steps on it takes fire damage. Enemy bots place glyphs too.</li>
+            <li><b>Sprout Turret</b> summons a small ally. It shoots the nearest enemy in range at the start of Milo's turn. It can be knocked out.</li>
+            <li><b>Bloom Aura</b> is a toggle. At the start of Tova's turn it heals allies within 2 tiles and hurts enemies within 2 tiles. Tap it again to switch it off for free.</li>
+            <li><b>Grove Swap</b> swaps Tova with any fighter in range. Use it to escape or to drop an enemy on a glyph.</li>
+            <li><b>Lock and dodge:</b> moving away from an adjacent enemy triggers a dodge roll. The chance is shown before you move. Fail and you still step away, but you lose 1 extra MP and 1 AP and your move stops. The Pebble Brute locks hard. Keep distance.</li>
             <li>Push a fighter into a <b>stone, tree, object, arena edge or another fighter</b> and the push is blocked. They take <b>12 pushback damage</b> for each blocked push cell.</li>
             <li>You have <b>40 seconds</b> per hero turn. The timer turns red under 10 seconds. At zero, your turn ends.</li>
-            <li>Press <b>End turn</b> when you are done. Keys 1 to 4 pick spells. Space ends the turn.</li>
+            <li>Press <b>End turn</b> when you are done. Keys 1 to 6 pick spells. Space ends the turn.</li>
             <li>This game is <b>2v2 only</b>. Win by knocking out both enemy bots.</li>
           </ul>
         </details>
@@ -379,41 +467,61 @@ var ICONS = {
   berry:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="14" r="5"/><circle cx="16" cy="16" r="4.4" opacity=".75"/><path d="M12 9c0-3 2-5 6-5 0 4-2 6-6 5z"/></svg>',
   bite:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6l3 6 3-6 3 6 3-6 3 6 1-6H4z"/><path d="M5 20l2.5-5L10 20l2.5-5L15 20l2.5-5L20 20z" opacity=".7"/></svg>',
   rock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19l-2-7 5-7h8l4 6-3 8z"/></svg>',
-  thorn:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 9 7-3-5 7 5 3-8 1-2 5-2-5-8-1 5-3-5-7 7 3z"/></svg>'
+  thorn:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 9 7-3-5 7 5 3-8 1-2 5-2-5-8-1 5-3-5-7 7 3z"/></svg>',
+  drain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M5 5l14 14"/></svg>',
+  glyph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l7 9-7 9-7-9z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>',
+  turret:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21v-7M12 14c-4 0-6-2-6-6 4 0 6 2 6 6zm0 0c4 0 6-2 6-6-4 0-6 2-6 6z"/><path d="M6 21h12"/></svg>',
+  aura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="10" opacity=".5"/></svg>',
+  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>',
+  mist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h13a3 3 0 1 0-3-3M2 13h16a3 3 0 1 1-3 3M6 17h9"/></svg>'
 };
 
 function spell(o){ return o; }
 var SPELLBOOK = {
   milo:[
-    spell({id:"spark", name:"Spark Bolt", icon:"spark", color:"#e8a13a", ap:3, min:1, max:5, kind:"damage", dmg:[18,26], blurb:"18 to 26 damage"}),
-    spell({id:"ember", name:"Ember Burst", icon:"flame", color:"#e0564b", ap:4, min:2, max:5, kind:"damage", dmg:[12,18], aoe:1, blurb:"12 to 18 area damage"}),
-    spell({id:"mend", name:"Mend", icon:"leaf", color:"#3d9d63", ap:3, min:0, max:4, kind:"heal", heal:[22,30], target:"ally", blurb:"Heal 22 to 30"}),
-    spell({id:"frost", name:"Frost Snare", icon:"snow", color:"#3d8fd1", ap:2, min:1, max:4, kind:"damage", dmg:[8,12], slow:2, blurb:"8 to 12 damage. Minus 2 MP"})
+    spell({id:"spark", name:"Spark Bolt", icon:"spark", color:"#7a9a3d", element:"air", ap:3, min:1, max:5, kind:"damage", dmg:[18,26], blurb:"18 to 26 air damage"}),
+    spell({id:"ember", name:"Ember Burst", icon:"flame", color:"#e0564b", element:"fire", ap:4, min:2, max:5, kind:"damage", dmg:[12,18], aoe:1, blurb:"12 to 18 fire area damage"}),
+    spell({id:"frost", name:"Frost Snare", icon:"snow", color:"#3d8fd1", element:"water", ap:2, min:1, max:4, kind:"damage", dmg:[8,12], slow:2, cooldown:2, blurb:"8 to 12 water. Minus 2 MP"}),
+    spell({id:"dusk", name:"Dusk Drain", icon:"drain", color:"#8a63c9", element:"earth", ap:3, min:1, max:4, kind:"damage", dmg:[6,10], apRemove:2, cooldown:2, blurb:"6 to 10 earth. Minus 2 AP"}),
+    spell({id:"glyph", name:"Ember Glyph", icon:"glyph", color:"#d95a3a", element:"fire", ap:3, min:1, max:4, kind:"glyph", dmg:[16,16], cooldown:3, blurb:"Place trap. 16 fire on step"}),
+    spell({id:"summon", name:"Sprout Turret", icon:"turret", color:"#3d9d63", element:"earth", ap:4, min:1, max:3, kind:"summon", cooldown:4, blurb:"Summon turret. Shoots each turn"})
   ],
   tova:[
-    spell({id:"acorn", name:"Acorn Shot", icon:"arrow", color:"#b07a3f", ap:3, min:2, max:7, kind:"damage", dmg:[16,24], blurb:"16 to 24 damage. Long range"}),
-    spell({id:"double", name:"Double Tap", icon:"double", color:"#8a63c9", ap:4, min:2, max:6, kind:"damage", dmg:[22,32], cooldown:2, blurb:"22 to 32 damage"}),
-    spell({id:"vine", name:"Vine Lash", icon:"vine", color:"#4c9a52", ap:2, min:1, max:3, kind:"damage", dmg:[10,15], push:1, blurb:"10 to 15 damage. Push back. Blocked +12"}),
-    spell({id:"berry", name:"Berry Snack", icon:"berry", color:"#d95f8e", ap:3, min:0, max:3, kind:"heal", heal:[18,26], target:"ally", cooldown:2, blurb:"Heal 18 to 26"})
+    spell({id:"acorn", name:"Acorn Shot", icon:"arrow", color:"#b07a3f", element:"earth", ap:3, min:2, max:7, kind:"damage", dmg:[16,24], blurb:"16 to 24 earth. Long range"}),
+    spell({id:"berry", name:"Berry Mend", icon:"berry", color:"#d95f8e", element:"water", ap:3, min:0, max:4, kind:"heal", heal:[24,34], target:"ally", cooldown:2, blurb:"Heal 24 to 34"}),
+    spell({id:"vine", name:"Vine Lash", icon:"vine", color:"#4c9a52", element:"air", ap:2, min:1, max:3, kind:"damage", dmg:[10,15], push:1, blurb:"10 to 15 air. Push. Blocked +12"}),
+    spell({id:"sapmist", name:"Sap Mist", icon:"mist", color:"#3d8fd1", element:"water", ap:2, min:1, max:5, kind:"damage", dmg:[5,9], slow:2, cooldown:2, blurb:"5 to 9 water. Minus 2 MP"}),
+    spell({id:"swap", name:"Grove Swap", icon:"swap", color:"#8a63c9", element:"air", ap:3, min:1, max:5, kind:"swap", cooldown:3, blurb:"Swap places with a fighter"}),
+    spell({id:"aura", name:"Bloom Aura", icon:"aura", color:"#3d9d63", element:"earth", ap:2, min:0, max:0, kind:"aura", blurb:"Toggle. Heal allies, hurt foes near"})
   ],
   brute:[
-    spell({id:"slam", name:"Big Slam", icon:"rock", color:"#8a7a68", ap:4, min:1, max:1, kind:"damage", dmg:[22,30], blurb:"Slam"}),
-    spell({id:"toss", name:"Rock Toss", icon:"rock", color:"#a08a70", ap:3, min:2, max:5, kind:"damage", dmg:[14,20], blurb:"Toss"})
+    spell({id:"slam", name:"Big Slam", icon:"rock", color:"#8a7a68", element:"earth", ap:4, min:1, max:1, kind:"damage", dmg:[22,30], blurb:"Slam"}),
+    spell({id:"toss", name:"Rock Toss", icon:"rock", color:"#a08a70", element:"earth", ap:3, min:2, max:5, kind:"damage", dmg:[14,20], blurb:"Toss"}),
+    spell({id:"grasp", name:"Grounding Grasp", icon:"drain", color:"#8a63c9", element:"earth", ap:3, min:1, max:2, kind:"damage", dmg:[8,12], apRemove:2, cooldown:2, blurb:"Minus 2 AP"}),
+    spell({id:"glyph", name:"Stone Glyph", icon:"glyph", color:"#8a6a3f", element:"earth", ap:3, min:1, max:4, kind:"glyph", dmg:[16,16], cooldown:3, blurb:"Trap"}),
+    spell({id:"aura", name:"Stone Aura", icon:"aura", color:"#8a7a68", element:"earth", ap:2, min:0, max:0, kind:"aura", blurb:"Aura"})
   ],
   sprite:[
-    spell({id:"thorn", name:"Thorn Dart", icon:"thorn", color:"#c95f8a", ap:3, min:1, max:5, kind:"damage", dmg:[14,20], blurb:"Dart"}),
-    spell({id:"pollen", name:"Pollen Mend", icon:"leaf", color:"#3d9d63", ap:3, min:0, max:4, kind:"heal", heal:[18,26], target:"ally", cooldown:2, blurb:"Heal"})
+    spell({id:"thorn", name:"Thorn Dart", icon:"thorn", color:"#c95f8a", element:"air", ap:3, min:1, max:5, kind:"damage", dmg:[14,20], blurb:"Dart"}),
+    spell({id:"pollen", name:"Pollen Mend", icon:"leaf", color:"#3d9d63", element:"water", ap:3, min:0, max:4, kind:"heal", heal:[20,28], target:"ally", cooldown:2, blurb:"Heal"}),
+    spell({id:"mist", name:"Mist Dart", icon:"mist", color:"#3d8fd1", element:"water", ap:2, min:1, max:5, kind:"damage", dmg:[6,10], slow:2, cooldown:2, blurb:"Minus 2 MP"}),
+    spell({id:"summon", name:"Thorn Turret", icon:"turret", color:"#c95f8a", element:"earth", ap:4, min:1, max:3, kind:"summon", cooldown:4, blurb:"Summon"}),
+    spell({id:"swap", name:"Mist Swap", icon:"swap", color:"#8a63c9", element:"air", ap:3, min:1, max:5, kind:"swap", cooldown:3, blurb:"Swap"})
   ]
 };
 
 var ROSTER = [
-  {key:"milo", name:"Milo", role:"Sprout Mage", team:"hero", hp:125, ap:6, mp:3, init:14, x:1, y:3,
+  {key:"milo", name:"Milo", role:"Ranged Damage", team:"hero", hp:125, ap:6, mp:3, init:14, x:1, y:3,
+   lock:2, dodge:4, res:{fire:15, water:0, earth:-10, air:10},
    skin:"#f2c49b", body:"#3d9d63", dark:"#2c7a4b", hat:"sprout", hair:"#6b4a2f"},
-  {key:"tova", name:"Tova", role:"Acorn Archer", team:"hero", hp:110, ap:6, mp:3, init:11, x:1, y:5,
+  {key:"tova", name:"Tova", role:"Healer Support", team:"hero", hp:110, ap:6, mp:3, init:11, x:1, y:5,
+   lock:2, dodge:5, res:{fire:-10, water:15, earth:10, air:0},
    skin:"#c98a5e", body:"#e8843c", dark:"#c96a28", hat:"hood", hair:"#3a2a1e"},
-  {key:"brute", name:"Pebble Brute", role:"Enemy bot. Big and slow", team:"enemy", hp:130, ap:6, mp:3, init:8, x:9, y:3,
+  {key:"brute", name:"Pebble Brute", role:"Tank and Locker. Enemy bot", team:"enemy", hp:130, ap:6, mp:3, init:8, x:9, y:3,
+   lock:6, dodge:2, res:{fire:10, water:-10, earth:20, air:0},
    skin:"#b8a894", body:"#8a7a68", dark:"#6e6050", hat:"rock", hair:"#6e6050", big:1.18},
-  {key:"sprite", name:"Thorn Sprite", role:"Enemy bot. Dart thrower", team:"enemy", hp:105, ap:6, mp:3, init:12, x:9, y:5,
+  {key:"sprite", name:"Thorn Sprite", role:"Controller Support. Enemy bot", team:"enemy", hp:105, ap:6, mp:3, init:12, x:9, y:5,
+   lock:3, dodge:5, res:{fire:0, water:10, earth:-10, air:15},
    skin:"#f4b8c9", body:"#c95f8a", dark:"#a84a70", hat:"petals", hair:"#a84a70"}
 ];
 
@@ -506,9 +614,178 @@ function spellTargets(caster, sp){
   return state.units.filter(function(u){
     if (!u.alive) return false;
     if (sp.kind === "heal") return u.team === caster.team && canCastAt(caster, sp, u.x, u.y);
+    if (sp.kind === "swap") return u !== caster && canCastAt(caster, sp, u.x, u.y);
+    if (sp.kind === "glyph" || sp.kind === "summon" || sp.kind === "aura") return false;
     if (sp.aoe) return canCastAt(caster, sp, u.x, u.y);
     return u.team !== caster.team && canCastAt(caster, sp, u.x, u.y);
   });
+}
+
+/* ---------- Elements, resistance, lock and dodge ---------- */
+var ELEMENTS = {
+  fire:{label:"Fire", color:"#d95a3a"},
+  water:{label:"Water", color:"#3d8fd1"},
+  earth:{label:"Earth", color:"#8a6a3f"},
+  air:{label:"Air", color:"#7a9a3d"}
+};
+function resOf(unit, element){
+  if (!element || !unit.res) return 0;
+  return unit.res[element] || 0;
+}
+function applyRes(raw, element, target){
+  return Math.max(1, Math.round(raw * (1 - resOf(target, element) / 100)));
+}
+function dmgPreview(sp, target){
+  if (!sp.dmg) return "";
+  var lo = applyRes(sp.dmg[0], sp.element, target);
+  var hi = applyRes(sp.dmg[1], sp.element, target);
+  var res = resOf(target, sp.element);
+  var txt = (lo === hi ? lo : lo + " to " + hi) + " " + ELEMENTS[sp.element].label.toLowerCase() + " damage";
+  if (res > 0) txt += " after " + res + "% resistance";
+  if (res < 0) txt += " with " + Math.abs(res) + "% weakness";
+  return txt;
+}
+function resSummary(unit){
+  return ["fire","water","earth","air"].map(function(el){
+    var r = resOf(unit, el);
+    return ELEMENTS[el].label + " " + (r > 0 ? "+" + r + "%" : r < 0 ? r + "%" : "0%");
+  }).join(", ");
+}
+function dodgeChance(unit, enemy){
+  return Math.max(15, Math.min(85, 50 + ((unit.dodge || 0) - (enemy.lock || 0)) * 10));
+}
+function adjacentEnemies(unit, x, y){
+  return state.units.filter(function(u){
+    return u.alive && !u.isSummon && u.team !== unit.team &&
+           Math.abs(u.x - x) + Math.abs(u.y - y) === 1;
+  });
+}
+function lockThreat(unit, path){
+  /* The enemy you leave behind on your first step, if any. */
+  if (!path || path.length < 2) return null;
+  var before = adjacentEnemies(unit, unit.x, unit.y);
+  if (!before.length) return null;
+  var step = path[1];
+  var left = before.filter(function(e){
+    return Math.abs(e.x - step.x) + Math.abs(e.y - step.y) !== 1;
+  });
+  if (!left.length) return null;
+  left.sort(function(a,b){ return (b.lock || 0) - (a.lock || 0); });
+  return { enemy:left[0], chance:dodgeChance(unit, left[0]) };
+}
+function glyphAt(x, y){
+  if (!state.glyphs) return null;
+  for (var i=0;i<state.glyphs.length;i++){
+    if (state.glyphs[i].x === x && state.glyphs[i].y === y) return state.glyphs[i];
+  }
+  return null;
+}
+function applyDamage(target, raw, element, color){
+  var dealt = applyRes(raw, element, target);
+  target.hp = Math.max(0, target.hp - dealt);
+  target.hitAt = performance.now();
+  spawnParticles(target.x, target.y, color || "#e0564b", 18, 4);
+  addFloater(target.x, target.y, "-" + dealt, "#c93a30");
+  if (target.hp <= 0 && target.alive){
+    target.alive = false; target.deadAt = performance.now();
+    spawnParticles(target.x, target.y, "#ffffff", 22, 3.5);
+    addFloater(target.x, target.y, "KO", "#5d7266", 0.85);
+    addLog(target.name + " is knocked out.", target.team === "hero" ? "bad" : "good");
+  }
+  return dealt;
+}
+function triggerGlyph(unit){
+  var g = glyphAt(unit.x, unit.y);
+  if (!g || g.team === unit.team || !unit.alive) return false;
+  state.glyphs = state.glyphs.filter(function(x){ return x !== g; });
+  var dealt = applyDamage(unit, g.dmg, g.element, ELEMENTS[g.element].color);
+  addFloater(unit.x, unit.y, "Glyph", ELEMENTS[g.element].color, 0.85);
+  addLog(unit.name + " steps on " + g.ownerName + "'s glyph. " + dealt + " " +
+         ELEMENTS[g.element].label.toLowerCase() + " damage.",
+         unit.team === "hero" ? "bad" : "good");
+  beep(180, .18, "square", .05);
+  return true;
+}
+function makeTurret(caster, x, y){
+  var hero = caster.team === "hero";
+  return {
+    key:"turret-" + caster.key, name: hero ? "Sprout Turret" : "Thorn Turret",
+    role: hero ? "Summon. Shoots on Milo's turn" : "Summon. Shoots on Thorn Sprite's turn",
+    team:caster.team, isSummon:true, ownerKey:caster.key,
+    maxHp:45, hp:45, maxAp:0, maxMp:0, ap:0, mp:0, init:0,
+    x:x, y:y, px:x, py:y, lock:0, dodge:0,
+    res:{fire:0, water:0, earth:0, air:0},
+    skin: hero ? "#b8e6a8" : "#f4b8c9", body: hero ? "#4da364" : "#c95f8a",
+    dark: hero ? "#2c7a4b" : "#a84a70", hat: hero ? "sprout" : "petals",
+    hair:"#3a2a1e", big:0.78, alive:true,
+    facing: hero ? 1 : -1, phase:Math.random()*6, hitAt:0, deadAt:0,
+    mpPenalty:0, apPenalty:0, auraOn:false, cooldowns:{}, spells:[]
+  };
+}
+function aliveTurret(ownerKey){
+  return state.units.filter(function(u){
+    return u.alive && u.isSummon && u.ownerKey === ownerKey;
+  })[0] || null;
+}
+async function turretAct(owner, gen){
+  var turret = aliveTurret(owner.key);
+  if (!turret || gameOver) return;
+  var foes = state.units.filter(function(u){
+    return u.alive && u.team !== turret.team && dist(turret, u) <= 5 && hasLOS(turret, u);
+  }).sort(function(a,b){
+    var sa = dist(turret,a) + (a.isSummon ? 3 : 0);
+    var sb = dist(turret,b) + (b.isSummon ? 3 : 0);
+    return sa - sb;
+  });
+  if (!foes.length) return;
+  var target = foes[0];
+  turret.facing = (target.x - turret.x) - (target.y - turret.y) >= 0 ? 1 : -1;
+  sfx("cast");
+  await fireProjectile(turret, target.x, target.y, "#8a6a3f");
+  if (gen !== gameGen) return;
+  var dealt = applyDamage(target, randInt(9, 13), "earth", "#8a6a3f");
+  addLog(turret.name + " shoots " + target.name + " for " + dealt + " earth damage.",
+         target.team === "hero" ? "bad" : "good");
+  sfx("hit");
+  updateUI();
+  await wait(320);
+}
+async function auraPulse(owner, gen){
+  if (!owner.auraOn || !owner.alive || gameOver) return;
+  var near = state.units.filter(function(u){
+    return u.alive && u !== owner && dist(owner, u) <= 2;
+  });
+  var allies = near.filter(function(u){ return u.team === owner.team; });
+  var foes = near.filter(function(u){ return u.team !== owner.team; });
+  spawnParticles(owner.x, owner.y, owner.team === "hero" ? "#7ed491" : "#e8843c", 24, 4.5);
+  addFloater(owner.x, owner.y, "Aura", owner.team === "hero" ? "#2c7a4b" : "#c96a28", 0.6);
+  if (!allies.length && !foes.length){
+    addLog(owner.name + "'s aura pulses. No one is within 2 tiles.");
+    await wait(260);
+    return;
+  }
+  var selfHeal = Math.min(10, owner.maxHp - owner.hp);
+  if (selfHeal > 0){
+    owner.hp += selfHeal;
+    addFloater(owner.x, owner.y, "+" + selfHeal, "#2c7a4b");
+  }
+  allies.forEach(function(u){
+    var amt = Math.min(10, u.maxHp - u.hp);
+    if (amt > 0){
+      u.hp += amt;
+      spawnParticles(u.x, u.y, "#7ed491", 12, 2.2);
+      addFloater(u.x, u.y, "+" + amt, "#2c7a4b");
+    }
+  });
+  foes.forEach(function(u){ applyDamage(u, 10, "earth", "#8a6a3f"); });
+  var bits = [];
+  if (allies.length || selfHeal > 0) bits.push("heals nearby allies for 10");
+  if (foes.length) bits.push("hurts " + foes.map(function(u){ return u.name; }).join(" and ") + " for 10 earth");
+  addLog(owner.name + "'s aura pulses. It " + bits.join(" and ") + ".",
+         owner.team === "hero" ? "good" : "bad");
+  sfx("heal");
+  updateUI();
+  await wait(380);
 }
 
 /* ---------- Pushback damage ---------- */
@@ -583,18 +860,20 @@ function newGame(){
       init:r.init, x:r.x, y:r.y, px:r.x, py:r.y,
       skin:r.skin, body:r.body, dark:r.dark, hat:r.hat, hair:r.hair, big:r.big || 1,
       alive:true, facing: r.team === "hero" ? 1 : -1,
-      phase: i * 1.7, hitAt:0, deadAt:0, mpPenalty:0,
+      lock:r.lock, dodge:r.dodge, res:r.res, isSummon:false, auraOn:false,
+      phase: i * 1.7, hitAt:0, deadAt:0, mpPenalty:0, apPenalty:0,
       cooldowns:{}, spells: SPELLBOOK[r.key]
     };
   });
   var order = units.slice().sort(function(a,b){ return b.init - a.init; });
-  state = { units:units, order:order, turnIdx:0, round:1 };
+  state = { units:units, order:order, turnIdx:0, round:1, glyphs:[] };
   selectedSpell = null; hover = null; busy = false; gameOver = false;
   particles = []; floaters = []; projectiles = [];
   document.getElementById("overlay").classList.remove("show");
   document.getElementById("log").innerHTML = "";
   addLog("2v2 battle starts. Two heroes vs two bots. Milo goes first.", "turn");
-  addLog("Milo has 6 AP and 3 MP. Tap Move, then a blue tile. Or pick a spell.");
+  addLog("Milo is ranged damage. Tova is healer support. Both have 6 AP and 3 MP.");
+  addLog("New pack: elements, glyph traps, a sprout turret, aura, swap, AP and MP removal, lock and dodge.");
   startTurn(true);
 }
 function addLog(text, cls){
@@ -630,7 +909,7 @@ function updateTimerDisplay(){
   el.classList.toggle("paused", !running);
   document.getElementById("timerLabel").textContent = gameOver
     ? "Battle over"
-    : (running ? "Your turn" : "Enemy. Paused");
+    : (running ? "Your turn" : "Paused");
   el.setAttribute("aria-label", running
     ? secs + " seconds left this turn"
     : "Turn timer paused");
@@ -674,26 +953,48 @@ function tickTimer(){
 }
 
 /* ---------- Turn flow ---------- */
-function startTurn(first){
+async function startTurn(first){
   if (gameOver) return;
+  var gen = gameGen;
   var u = active();
   if (!u.alive){ advanceTurn(); return; }
-  resetTurnTimer();
-  u.ap = u.maxAp;
+  u.ap = Math.max(2, u.maxAp - (u.apPenalty || 0));
+  if (u.apPenalty > 0) addLog(u.name + " lost AP. AP is " + u.ap + " this turn.");
+  u.apPenalty = 0;
   u.mp = Math.max(1, u.maxMp - u.mpPenalty);
-  if (u.mpPenalty > 0) addLog(u.name + " is slowed. MP is " + u.mp + " this turn.");
+  if (u.mpPenalty > 0) addLog(u.name + " lost MP. MP is " + u.mp + " this turn.");
   u.mpPenalty = 0;
   Object.keys(u.cooldowns).forEach(function(k){
     if (u.cooldowns[k] > 0) u.cooldowns[k]--;
   });
+  /* Glyphs fade after 3 of the owner's turns. */
+  if (state.glyphs && state.glyphs.length){
+    var faded = [];
+    state.glyphs = state.glyphs.filter(function(g){
+      if (g.ownerKey !== u.key) return true;
+      g.turns--;
+      if (g.turns <= 0){ faded.push(g); return false; }
+      return true;
+    });
+    faded.forEach(function(g){ addLog(g.ownerName + "'s glyph fades away."); });
+  }
   selectedSpell = null;
   showBanner(u.team === "hero" ? u.name + " to act" : u.name + " is acting");
   if (!first) addLog(u.name + " takes a turn.", "turn");
   sfx("turn");
+  busy = true;
   updateUI();
+  if (!first){
+    await auraPulse(u, gen);
+    if (gen !== gameGen || gameOver) return;
+    if (checkGameOver()) return;
+    await turretAct(u, gen);
+    if (gen !== gameGen || gameOver) return;
+    if (checkGameOver()) return;
+  }
+  resetTurnTimer();
   if (u.team === "enemy"){
     busy = true; updateUI();
-    var gen = gameGen;
     setTimeout(function(){ if (gen === gameGen) enemyTurn(u, gen); }, 650);
   } else {
     busy = false; updateUI();
@@ -720,8 +1021,8 @@ function endTurn(){
   advanceTurn();
 }
 function checkGameOver(){
-  var heroes = state.units.some(function(u){ return u.team==="hero" && u.alive; });
-  var foes = state.units.some(function(u){ return u.team!=="hero" && u.alive; });
+  var heroes = state.units.some(function(u){ return u.team==="hero" && u.alive && !u.isSummon; });
+  var foes = state.units.some(function(u){ return u.team!=="hero" && u.alive && !u.isSummon; });
   if (heroes && foes) return false;
   gameOver = true; busy = true;
   updateTimerDisplay();
@@ -731,7 +1032,7 @@ function checkGameOver(){
     document.getElementById("overlayText").textContent = win
       ? "Both enemy bots are knocked out. The meadow is safe."
       : "Your heroes are knocked out. The enemy bots win this time.";
-    var standing = state.units.filter(function(u){ return u.team==="hero" && u.alive; })
+    var standing = state.units.filter(function(u){ return u.team==="hero" && u.alive && !u.isSummon; })
       .map(function(u){ return u.name + " " + u.hp + " HP"; }).join(". ");
     document.getElementById("overlayStats").textContent =
       "Rounds: " + state.round + (standing ? ". Standing: " + standing + "." : "");
@@ -772,14 +1073,51 @@ async function moveUnit(unit, tx, ty){
   var node = seen[key(tx,ty)];
   if (!node || node.d === 0) return false;
   var path = pathTo(seen, tx, ty);
-  unit.mp -= node.d;
-  unit.x = tx; unit.y = ty;
-  if (unit.team === "hero"){
+  /* Lock and dodge. Leaving an adjacent enemy triggers a roll. */
+  var threat = lockThreat(unit, path);
+  var destX = tx, destY = ty, cost = node.d;
+  if (threat){
+    var roll = randInt(1, 100);
+    if (roll <= threat.chance){
+      addFloater(unit.x, unit.y, "Dodge " + threat.chance + "%", "#2c7a4b", 0.6);
+      addLog(unit.name + " dodges " + threat.enemy.name + "'s lock (" +
+             threat.chance + "% chance). No AP or MP lost.", "good");
+      beep(760, .1, "triangle", .04);
+    } else {
+      destX = path[1].x; destY = path[1].y;
+      path = path.slice(0, 2);
+      cost = Math.min(unit.mp, 2);
+      unit.ap = Math.max(0, unit.ap - 1);
+      addFloater(unit.x, unit.y, "Locked -1 AP -1 MP", "#c93a30", 0.6);
+      addLog(threat.enemy.name + " locks " + unit.name + " (" + threat.chance +
+             "% dodge chance). " + unit.name + " steps away but loses 1 extra MP and 1 AP. Move stops.",
+             unit.team === "hero" ? "bad" : "good");
+      beep(160, .18, "square", .05);
+      showBanner("Locked by " + threat.enemy.name);
+    }
+  }
+  unit.mp -= cost;
+  unit.x = destX; unit.y = destY;
+  if (unit.team === "hero" && !threat){
     addLog(unit.name + " moves " + node.d + (node.d === 1 ? " tile" : " tiles") +
            ". " + unit.mp + " MP left.", "good");
+  } else if (unit.team === "hero"){
+    addLog(unit.name + " has " + unit.ap + " AP and " + unit.mp + " MP left.");
   }
   busy = true; updateUI();
   await animateMove(unit, path);
+  /* Glyph traps trigger on the tiles stepped on. */
+  for (var gi = 1; gi < path.length && unit.alive; gi++){
+    var g = glyphAt(path[gi].x, path[gi].y);
+    if (g && g.team !== unit.team){
+      var saveX = unit.x, saveY = unit.y;
+      unit.x = path[gi].x; unit.y = path[gi].y;
+      triggerGlyph(unit);
+      unit.x = saveX; unit.y = saveY;
+    }
+  }
+  updateUI();
+  if (checkGameOver()) return true;
   busy = unit.team !== "hero";
   updateUI();
   return true;
@@ -838,18 +1176,100 @@ function fireProjectile(caster, tx, ty, color){
 }
 async function castSpell(caster, sp, tx, ty){
   var gen = gameGen;
-  if (caster.ap < sp.ap) return false;
+  var apCost = (sp.kind === "aura" && caster.auraOn) ? 0 : sp.ap;
+  if (caster.ap < apCost) return false;
   if ((caster.cooldowns[sp.id] || 0) > 0) return false;
-  if (!canCastAt(caster, sp, tx, ty)) return false;
-  caster.ap -= sp.ap;
+  if (sp.kind !== "aura" && !canCastAt(caster, sp, tx, ty)) return false;
+  var tileTarget = unitAt(tx, ty);
+  if ((sp.kind === "glyph" || sp.kind === "summon") &&
+      (tileTarget || OBSTACLES[key(tx,ty)])) return false;
+  if (sp.kind === "glyph" && glyphAt(tx, ty)) return false;
+  if (sp.kind === "summon" && aliveTurret(caster.key)) return false;
+  if (sp.kind === "swap" && (!tileTarget || tileTarget === caster)) return false;
+  caster.ap -= apCost;
   if (sp.cooldown) caster.cooldowns[sp.id] = sp.cooldown + 1;
   caster.facing = (tx - caster.x) - (ty - caster.y) >= 0 ? 1 : -1;
   busy = true; selectedSpell = null; updateUI();
-  sfx(sp.kind === "heal" ? "heal" : "cast");
+  sfx(sp.kind === "heal" || sp.kind === "aura" ? "heal" : "cast");
+
+  /* Aura toggle. Instant, no target tile. */
+  if (sp.kind === "aura"){
+    caster.auraOn = !caster.auraOn;
+    spawnParticles(caster.x, caster.y, caster.auraOn ? "#7ed491" : "#b8a894", 22, 4);
+    addFloater(caster.x, caster.y, caster.auraOn ? "Aura on" : "Aura off",
+               caster.auraOn ? "#2c7a4b" : "#5d7266", 0.6);
+    addLog(caster.name + (caster.auraOn
+      ? " switches " + sp.name + " on. At the start of each of their turns it heals allies within 2 tiles and hurts enemies within 2 tiles."
+      : " switches " + sp.name + " off."),
+      caster.team === "hero" ? "good" : "bad");
+    updateUI();
+    await wait(360);
+    if (gen !== gameGen) return false;
+    busy = caster.team !== "hero";
+    updateUI();
+    return true;
+  }
+
   var d = dist(caster, {x:tx,y:ty});
-  if (d > 1) await fireProjectile(caster, tx, ty, sp.color);
+  if (d > 1 && sp.kind !== "swap") await fireProjectile(caster, tx, ty, sp.color);
   else await wait(220);
   if (gen !== gameGen) return false;
+
+  /* Glyph trap on an empty tile. */
+  if (sp.kind === "glyph"){
+    state.glyphs.push({
+      x:tx, y:ty, team:caster.team, ownerKey:caster.key, ownerName:caster.name,
+      element:sp.element, dmg:sp.dmg[0], turns:3
+    });
+    spawnParticles(tx, ty, sp.color, 20, 3.5);
+    addFloater(tx, ty, "Glyph set", sp.color, 0.4);
+    addLog(caster.name + " places " + sp.name + ". An enemy who steps there takes " +
+           sp.dmg[0] + " " + ELEMENTS[sp.element].label.toLowerCase() + " damage.",
+           caster.team === "hero" ? "good" : "bad");
+    updateUI();
+    await wait(360);
+    busy = caster.team !== "hero";
+    updateUI();
+    return true;
+  }
+
+  /* Summon a small turret ally. */
+  if (sp.kind === "summon"){
+    var turret = makeTurret(caster, tx, ty);
+    state.units.push(turret);
+    spawnParticles(tx, ty, "#7ed491", 26, 4);
+    addFloater(tx, ty, turret.name, "#2c7a4b", 0.5);
+    addLog(caster.name + " summons " + turret.name + " (" + turret.hp + " HP). It shoots at the start of " +
+           caster.name + "'s turn.",
+           caster.team === "hero" ? "good" : "bad");
+    updateUI();
+    await wait(380);
+    busy = caster.team !== "hero";
+    updateUI();
+    return true;
+  }
+
+  /* Swap places with any fighter in range. */
+  if (sp.kind === "swap"){
+    var other = tileTarget;
+    var cx = caster.x, cy = caster.y;
+    caster.x = other.x; caster.y = other.y; caster.px = caster.x; caster.py = caster.y;
+    other.x = cx; other.y = cy; other.px = other.x; other.py = other.y;
+    spawnParticles(caster.x, caster.y, sp.color, 18, 3.5);
+    spawnParticles(other.x, other.y, sp.color, 18, 3.5);
+    addFloater(caster.x, caster.y, "Swap", sp.color, 0.6);
+    addFloater(other.x, other.y, "Swap", sp.color, 0.6);
+    addLog(caster.name + " swaps places with " + other.name + ".",
+           caster.team === "hero" ? "good" : "bad");
+    triggerGlyph(caster);
+    if (other.alive) triggerGlyph(other);
+    updateUI();
+    await wait(380);
+    if (checkGameOver()) return true;
+    busy = caster.team !== "hero";
+    updateUI();
+    return true;
+  }
 
   var tiles = [{x:tx,y:ty}];
   if (sp.aoe){
@@ -871,18 +1291,29 @@ async function castSpell(caster, sp, tx, ty){
       addFloater(t.x, t.y, "+" + amt, "#2c7a4b");
       addLog(caster.name + " heals " + target.name + " for " + amt + ".", "good");
     } else {
-      var dmg = randInt(sp.dmg[0], sp.dmg[1]);
+      var raw = randInt(sp.dmg[0], sp.dmg[1]);
       var crit = Math.random() < 0.1;
-      if (crit) dmg = Math.round(dmg * 1.5);
+      if (crit) raw = Math.round(raw * 1.5);
+      var dmg = applyRes(raw, sp.element, target);
+      var res = resOf(target, sp.element);
       target.hp = Math.max(0, target.hp - dmg);
       target.hitAt = performance.now();
       spawnParticles(t.x, t.y, sp.color, 18, 4);
       addFloater(t.x, t.y, (crit ? "Crit " : "") + "-" + dmg, crit ? "#d98a1f" : "#c93a30");
-      addLog(caster.name + " hits " + target.name + " for " + dmg + (crit ? ". Critical hit." : "."),
+      addLog(caster.name + " hits " + target.name + " for " + dmg + " " +
+             ELEMENTS[sp.element].label.toLowerCase() + " damage" +
+             (res > 0 ? " (" + res + "% resisted)" : res < 0 ? " (" + Math.abs(res) + "% weakness)" : "") +
+             (crit ? ". Critical hit." : "."),
              target.team === "hero" ? "bad" : "good");
       if (sp.slow && target.alive && target.hp > 0){
         target.mpPenalty = Math.max(target.mpPenalty, sp.slow);
-        addLog(target.name + " is slowed.");
+        addFloater(target.x, target.y, "-" + sp.slow + " MP", "#3d8fd1", 0.85);
+        addLog(target.name + " loses " + sp.slow + " MP next turn.");
+      }
+      if (sp.apRemove && target.alive && target.hp > 0){
+        target.apPenalty = Math.max(target.apPenalty || 0, sp.apRemove);
+        addFloater(target.x, target.y, "-" + sp.apRemove + " AP", "#8a63c9", 0.85);
+        addLog(target.name + " loses " + sp.apRemove + " AP next turn.");
       }
       if (sp.push && target.alive && target.hp > 0){
         var push = pushPreview(caster, sp, target);
@@ -914,6 +1345,7 @@ async function castSpell(caster, sp, tx, ty){
                  target.team === "hero" ? "bad" : "good");
           beep(110, .2, "square", .055);
         }
+        if (push.moved > 0 && target.hp > 0) triggerGlyph(target);
       }
       if (target.hp <= 0 && target.alive){
         target.alive = false; target.deadAt = performance.now();
@@ -945,9 +1377,12 @@ function bestAttackFrom(unit, from){
     state.units.forEach(function(t){
       if (!t.alive || t.team === unit.team) return;
       if (!canCastAt(unit, sp, t.x, t.y, from)) return;
-      var avg = (sp.dmg[0] + sp.dmg[1]) / 2;
+      var avg = applyRes((sp.dmg[0] + sp.dmg[1]) / 2, sp.element, t);
       if (sp.push) avg += pushPreview(unit, sp, t, from).damage;
-      var score = avg + (t.hp <= avg ? 40 : 0) + (1 - t.hp/t.maxHp) * 12;
+      if (sp.apRemove) avg += sp.apRemove * 7;
+      if (sp.slow) avg += sp.slow * 6;
+      var score = avg + (t.hp <= avg ? 40 : 0) + (1 - t.hp/t.maxHp) * 12 +
+                  (t.isSummon ? -6 : 0);
       if (!best || score > best.score) best = { sp:sp, target:t, score:score };
     });
   });
@@ -968,6 +1403,66 @@ async function enemyTurn(unit, gen){
       }).sort(function(a,b){ return a.hp/a.maxHp - b.hp/b.maxHp; })[0];
       if (hurt){ await castSpell(unit, healSp, hurt.x, hurt.y); continue; }
     }
+    /* Setup spells. Aura, summon and glyph, once each. */
+    var auraSp = unit.spells.filter(function(s2){
+      return s2.kind === "aura" && s2.ap <= unit.ap && !unit.auraOn;
+    })[0];
+    if (auraSp){ await castSpell(unit, auraSp, unit.x, unit.y); continue; }
+    var summonSp = unit.spells.filter(function(s2){
+      return s2.kind === "summon" && s2.ap <= unit.ap &&
+             (unit.cooldowns[s2.id]||0) === 0 && !aliveTurret(unit.key);
+    })[0];
+    if (summonSp){
+      var spot = null, spotScore = -Infinity;
+      for (var sx=0;sx<COLS;sx++) for (var sy=0;sy<ROWS;sy++){
+        if (!canCastAt(unit, summonSp, sx, sy)) continue;
+        if (unitAt(sx,sy) || OBSTACLES[key(sx,sy)] || glyphAt(sx,sy)) continue;
+        var nearHero = Math.min.apply(null, state.units
+          .filter(function(u){ return u.alive && !u.isSummon && u.team !== unit.team; })
+          .map(function(u){ return Math.abs(u.x-sx) + Math.abs(u.y-sy); }));
+        var sc = -Math.abs(nearHero - 4) * 4;
+        if (sc > spotScore){ spotScore = sc; spot = {x:sx, y:sy}; }
+      }
+      if (spot){ await castSpell(unit, summonSp, spot.x, spot.y); continue; }
+    }
+    var glyphSp = unit.spells.filter(function(s2){
+      return s2.kind === "glyph" && s2.ap <= unit.ap &&
+             (unit.cooldowns[s2.id]||0) === 0 &&
+             !state.glyphs.some(function(g){ return g.ownerKey === unit.key; });
+    })[0];
+    if (glyphSp){
+      var gSpot = null, gScore = -Infinity;
+      for (var gx=0;gx<COLS;gx++) for (var gy=0;gy<ROWS;gy++){
+        if (!canCastAt(unit, glyphSp, gx, gy)) continue;
+        if (unitAt(gx,gy) || OBSTACLES[key(gx,gy)] || glyphAt(gx,gy)) continue;
+        var nearH = Math.min.apply(null, state.units
+          .filter(function(u){ return u.alive && !u.isSummon && u.team !== unit.team; })
+          .map(function(u){ return Math.abs(u.x-gx) + Math.abs(u.y-gy); }));
+        var gSc = -nearH * 5;
+        if (gSc > gScore){ gScore = gSc; gSpot = {x:gx, y:gy}; }
+      }
+      if (gSpot){ await castSpell(unit, glyphSp, gSpot.x, gSpot.y); continue; }
+    }
+    /* Swap out of danger when hurt. */
+    var swapSp = unit.spells.filter(function(s2){
+      return s2.kind === "swap" && s2.ap <= unit.ap && (unit.cooldowns[s2.id]||0) === 0;
+    })[0];
+    if (swapSp && unit.hp < unit.maxHp * 0.45){
+      var ally = state.units.filter(function(u){
+        return u.alive && !u.isSummon && u.team === unit.team && u !== unit &&
+               canCastAt(unit, swapSp, u.x, u.y);
+      })[0];
+      if (ally){
+        var heroes = state.units.filter(function(u){
+          return u.alive && !u.isSummon && u.team !== unit.team;
+        });
+        var myNear = Math.min.apply(null, heroes.map(function(u){ return dist(unit,u); }));
+        var allyNear = Math.min.apply(null, heroes.map(function(u){ return dist(ally,u); }));
+        if (allyNear > myNear + 1){
+          await castSpell(unit, swapSp, ally.x, ally.y); continue;
+        }
+      }
+    }
     var atk = bestAttackFrom(unit, unit);
     if (atk){ await castSpell(unit, atk.sp, atk.target.x, atk.target.y); continue; }
     if (unit.mp <= 0) break;
@@ -980,13 +1475,15 @@ async function enemyTurn(unit, gen){
       var from = {x:node.x, y:node.y};
       var canAtk = bestAttackFrom(unit, from);
       var nearest = Math.min.apply(null, state.units
-        .filter(function(u){ return u.alive && u.team !== unit.team; })
+        .filter(function(u){ return u.alive && !u.isSummon && u.team !== unit.team; })
         .map(function(u){ return dist(from, u); }));
-      var score = (canAtk ? 100 + canAtk.score : 0) - nearest * 6 - node.d * 0.4;
+      var gTrap = glyphAt(node.x, node.y);
+      var score = (canAtk ? 100 + canAtk.score : 0) - nearest * 6 - node.d * 0.4 -
+                  (gTrap && gTrap.team !== unit.team ? 60 : 0);
       if (score > bestScore){ bestScore = score; bestTile = node; }
     });
     var curNearest = Math.min.apply(null, state.units
-      .filter(function(u){ return u.alive && u.team !== unit.team; })
+      .filter(function(u){ return u.alive && !u.isSummon && u.team !== unit.team; })
       .map(function(u){ return dist(unit, u); }));
     if (!bestTile) break;
     if (bestScore < 100 && bestScore <= -curNearest * 6 + 0.1) break;
@@ -1148,6 +1645,48 @@ function drawUnitShape(c, u, cx, cy, s, now, opts){
   var dark = flash ? "#e8e8e8" : u.dark;
   var skin = flash ? "#ffffff" : u.skin;
   var f = u.facing || 1;
+  if (u.isSummon){
+    c.save();
+    c.translate(cx, cy - bob);
+    c.scale(f, 1);
+    /* Pot */
+    c.fillStyle = "#b07a3f";
+    c.beginPath();
+    c.moveTo(-s*0.26, -s*0.34); c.lineTo(s*0.26, -s*0.34);
+    c.lineTo(s*0.18, -s*0.02); c.lineTo(-s*0.18, -s*0.02);
+    c.closePath(); c.fill();
+    c.fillStyle = "#8a5f30";
+    c.fillRect(-s*0.29, -s*0.42, s*0.58, s*0.1);
+    /* Stem and head */
+    c.strokeStyle = dark; c.lineWidth = s*0.09; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, -s*0.4); c.quadraticCurveTo(s*0.04, -s*0.62, s*0.02, -s*0.78); c.stroke();
+    c.fillStyle = body;
+    c.beginPath(); c.arc(s*0.02, -s*0.86, s*0.24, 0, Math.PI*2); c.fill();
+    /* Barrel mouth */
+    c.fillStyle = dark;
+    c.beginPath(); c.ellipse(s*0.24, -s*0.84, s*0.11, s*0.09, 0, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#2b2b2b";
+    c.beginPath(); c.ellipse(s*0.27, -s*0.84, s*0.06, s*0.055, 0, 0, Math.PI*2); c.fill();
+    /* Leaves */
+    c.fillStyle = body;
+    c.beginPath(); c.ellipse(-s*0.18, -s*1.04, s*0.16, s*0.07, -0.6, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(s*0.2, -s*1.08, s*0.16, s*0.07, 0.6, 0, Math.PI*2); c.fill();
+    /* Eye */
+    if (!u.alive){
+      c.strokeStyle = "#2b2b2b"; c.lineWidth = s*0.03;
+      c.beginPath();
+      c.moveTo(-s*0.08, -s*0.94); c.lineTo(s*0.02, -s*0.84);
+      c.moveTo(s*0.02, -s*0.94); c.lineTo(-s*0.08, -s*0.84);
+      c.stroke();
+    } else {
+      c.fillStyle = "#2b2b2b";
+      c.beginPath(); c.arc(-s*0.03, -s*0.9, s*0.04, 0, Math.PI*2); c.fill();
+      c.fillStyle = "#fff";
+      c.beginPath(); c.arc(-s*0.015, -s*0.915, s*0.016, 0, Math.PI*2); c.fill();
+    }
+    c.restore();
+    return;
+  }
   c.save();
   c.translate(cx, cy - bob - hop);
   c.scale(f, 1);
@@ -1327,6 +1866,18 @@ function drawUnit(u, now){
       ctx.stroke();
     }
   }
+  if (u.alive && u.auraOn){
+    var auraPulseScale = 1 + Math.sin(now/380 + u.phase) * 0.05;
+    ctx.save();
+    ctx.strokeStyle = u.team === "hero" ? "rgba(61,157,99,.75)" : "rgba(224,86,75,.75)";
+    ctx.fillStyle = u.team === "hero" ? "rgba(61,157,99,.13)" : "rgba(224,86,75,.13)";
+    ctx.lineWidth = Math.max(2, view.tw*0.04);
+    ctx.setLineDash([view.tw*0.14, view.tw*0.1]);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + view.th*0.08, view.tw*1.18*auraPulseScale, view.th*1.18*auraPulseScale, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
   drawUnitShape(ctx, u, p.x, p.y + view.th*0.12, s, now);
   /* HP bar */
   if (u.alive){
@@ -1433,9 +1984,15 @@ function render(now){
       if (!canCastAt(u, selectedSpell, x, y)) continue;
       var p2 = iso(x,y);
       diamond(p2.x, p2.y, view.tw*0.94, view.th*0.94);
-      ctx.fillStyle = selectedSpell.kind === "heal" ? "rgba(87,196,110,.42)" : "rgba(242,140,59,.42)";
+      var hiFill = "rgba(242,140,59,.42)", hiLine = "rgba(217,116,31,.85)";
+      if (selectedSpell.kind === "heal" || selectedSpell.kind === "summon"){
+        hiFill = "rgba(87,196,110,.42)"; hiLine = "rgba(44,122,75,.85)";
+      } else if (selectedSpell.kind === "glyph" || selectedSpell.kind === "swap"){
+        hiFill = "rgba(138,99,201,.42)"; hiLine = "rgba(110,70,170,.9)";
+      }
+      ctx.fillStyle = hiFill;
       ctx.fill();
-      ctx.strokeStyle = selectedSpell.kind === "heal" ? "rgba(44,122,75,.85)" : "rgba(217,116,31,.85)";
+      ctx.strokeStyle = hiLine;
       ctx.lineWidth = 1.4; ctx.stroke();
     }
     if (hover && selectedSpell.aoe && canCastAt(u, selectedSpell, hover.x, hover.y)){
@@ -1455,6 +2012,26 @@ function render(now){
     ctx.strokeStyle = "rgba(34,57,46,.55)"; ctx.lineWidth = 1;
     diamond(hp.x, hp.y, view.tw*0.88, view.th*0.88); ctx.stroke();
   }
+  /* Glyph traps on tiles */
+  (state.glyphs || []).forEach(function(g){
+    var gp = iso(g.x, g.y);
+    var col = ELEMENTS[g.element].color;
+    var pulse = 1 + Math.sin(now/300 + g.x + g.y) * 0.08;
+    diamond(gp.x, gp.y, view.tw*0.86*pulse, view.th*0.86*pulse);
+    ctx.fillStyle = g.team === "hero" ? "rgba(217,90,58,.4)" : "rgba(138,106,63,.5)";
+    ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, view.tw*0.045); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = Math.max(1.4, view.tw*0.03);
+    ctx.beginPath();
+    ctx.ellipse(gp.x, gp.y, view.tw*0.2*pulse, view.th*0.2*pulse, 0, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 " + Math.max(10, view.th*0.42) + "px Nunito, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 3;
+    ctx.fillText("G", gp.x, gp.y);
+    ctx.shadowBlur = 0;
+  });
   /* Obstacles and units, painter order */
   var drawables = [];
   Object.keys(OBSTACLES).forEach(function(k){
@@ -1561,7 +2138,7 @@ function updateUI(){
     var who = document.createElement("div");
     who.className = "who";
     who.innerHTML = "<b>" + unit.name + "</b><span>" +
-      (unit.alive ? unit.hp + " HP" : "Knocked out") + "</span>";
+      (unit.alive ? unit.hp + " HP. " + unit.role.split(" ")[0] : "Knocked out") + "</span>";
     slot.appendChild(who);
     bar.appendChild(slot);
     portrait(cv, unit);
@@ -1570,7 +2147,9 @@ function updateUI(){
   portrait(document.getElementById("activePortrait"), u);
   document.getElementById("activeName").textContent = u.name;
   document.getElementById("activeRole").textContent =
-    u.role + (u.team === "enemy" ? ". Enemy turn" : ". Your turn");
+    u.role + ". Lock " + (u.lock || 0) + ", dodge " + (u.dodge || 0) +
+    (u.auraOn ? ". Aura on" : "") +
+    (u.team === "enemy" ? ". Enemy turn" : ". Your turn");
   var ah = document.getElementById("activeHp");
   ah.className = "hpbar" + (u.hp/u.maxHp < 0.3 ? " low" : "");
   ah.innerHTML = '<i style="width:' + Math.max(0, u.hp/u.maxHp*100) + '%"></i><span>' +
@@ -1590,10 +2169,16 @@ function updateUI(){
   moveBtn.className = "spell move" + (!selectedSpell ? " selected" : "");
   moveBtn.disabled = !playerTurn || u.mp <= 0;
   moveBtn.setAttribute("aria-pressed", !selectedSpell ? "true" : "false");
+  var lockers = (u.team === "hero") ? adjacentEnemies(u, u.x, u.y) : [];
+  lockers.sort(function(a,b){ return (b.lock||0) - (a.lock||0); });
   moveBtn.innerHTML =
     '<span class="icon" style="background:#3d8fd1">' + ICONS.move + "</span>" +
-    '<span class="meta"><b>Move</b><span>' + u.mp + " MP left</span><span>" +
-    (u.mp > 0 ? "Blue tiles" : "No moves") + "</span></span>";
+    '<span class="meta"><b>Move</b><span>' + u.mp + " MP left</span>" +
+    (lockers.length
+      ? '<span class="lock-note">Locked by ' + lockers[0].name + ". " +
+        dodgeChance(u, lockers[0]) + "% dodge to leave</span>"
+      : "<span>" + (u.mp > 0 ? "Blue tiles" : "No moves") + "</span>") +
+    "</span>";
   moveBtn.addEventListener("click", function(){
     selectedSpell = null;
     beep(520, .07, "triangle", .035);
@@ -1603,15 +2188,22 @@ function updateUI(){
   u.spells.forEach(function(sp, idx){
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "spell" + (selectedSpell === sp ? " selected" : "");
+    var auraOn = sp.kind === "aura" && u.auraOn;
+    btn.className = "spell" + (selectedSpell === sp ? " selected" : "") + (auraOn ? " aura-on" : "");
     var cd = u.cooldowns[sp.id] || 0;
-    btn.disabled = !playerTurn || u.ap < sp.ap || cd > 0;
-    btn.setAttribute("aria-pressed", selectedSpell === sp ? "true" : "false");
+    var cost = auraOn ? 0 : sp.ap;
+    var summonOut = sp.kind === "summon" && !!aliveTurret(u.key);
+    btn.disabled = !playerTurn || u.ap < cost || cd > 0 || summonOut;
+    btn.setAttribute("aria-pressed", (selectedSpell === sp || auraOn) ? "true" : "false");
     btn.innerHTML =
       '<span class="icon" style="background:' + sp.color + '">' + ICONS[sp.icon] + "</span>" +
-      '<span class="meta"><b>' + sp.name + "</b><span>" + sp.ap + " AP. Range " +
-      (sp.min === sp.max ? sp.max : sp.min + " to " + sp.max) + "</span><span>" + sp.blurb + "</span></span>" +
-      '<span class="key">' + (idx+1) + "</span>" +
+      '<span class="meta"><b>' + sp.name + "</b><span>" +
+      (auraOn ? "On. Tap to switch off free" :
+        sp.ap + " AP" + (sp.kind === "aura" ? ". Toggle" : ". Range " +
+        (sp.min === sp.max ? sp.max : sp.min + " to " + sp.max))) +
+      "</span><span class=\"blurb\">" + (summonOut ? "Turret already out" : sp.blurb) + "</span>" +
+      '<span class="tag ' + sp.element + '">' + ELEMENTS[sp.element].label + "</span></span>" +
+      (auraOn ? '<span class="on-badge">ON</span>' : '<span class="key">' + (idx+1) + "</span>") +
       (cd > 0 ? '<span class="cd">' + cd + "</span>" : "");
     btn.addEventListener("click", function(){ pickSpell(sp); });
     box.appendChild(btn);
@@ -1634,7 +2226,15 @@ function updateUI(){
     row.appendChild(cv);
     var info = document.createElement("div");
     info.className = "info";
-    info.innerHTML = "<b>" + unit.name + "</b><span>" + unit.role + "</span>";
+    var resChips = ["fire","water","earth","air"].map(function(el){
+      var r = resOf(unit, el);
+      return '<span class="res-chip' + (r < 0 ? " weak" : "") + '">' +
+             ELEMENTS[el].label.slice(0,2) + " " + (r > 0 ? "+" + r : r) + "%</span>";
+    }).join("");
+    info.innerHTML = "<b>" + unit.name + "</b><span>" + unit.role +
+      (unit.isSummon ? "" : ". Lock " + (unit.lock||0) + ", dodge " + (unit.dodge||0)) +
+      (unit.auraOn ? ". Aura on" : "") +
+      '</span><span class="res-row">' + resChips + "</span>";
     row.appendChild(info);
     var hp = document.createElement("div");
     hp.className = "hpwrap";
@@ -1655,13 +2255,18 @@ function updateHint(){
   if (selectedSpell){
     var sp = selectedSpell;
     var extra = "";
+    var tileWord = sp.kind === "glyph" || sp.kind === "summon" ? "an empty purple or green tile"
+      : sp.kind === "swap" ? "a fighter" : "an orange tile";
     if (hover){
       var t = unitAt(hover.x, hover.y);
-      if (t && canCastAt(u, sp, hover.x, hover.y)){
-        if (sp.kind === "heal" && t.team === "hero")
+      var g = glyphAt(hover.x, hover.y);
+      if (canCastAt(u, sp, hover.x, hover.y)){
+        if (sp.kind === "heal" && t && t.team === "hero")
           extra = " Heal " + t.name + " for " + sp.heal[0] + " to " + sp.heal[1] + ".";
-        else if (sp.kind === "damage" && t.team === "enemy"){
-          extra = " Hit " + t.name + " for " + sp.dmg[0] + " to " + sp.dmg[1] + " damage.";
+        else if (sp.kind === "damage" && t && t.team === "enemy"){
+          extra = " Hit " + t.name + " for " + dmgPreview(sp, t) + ".";
+          if (sp.slow) extra += " Minus " + sp.slow + " MP next turn.";
+          if (sp.apRemove) extra += " Minus " + sp.apRemove + " AP next turn.";
           if (sp.push){
             var pv = pushPreview(u, sp, t);
             if (pv.blockedCells > 0)
@@ -1670,23 +2275,50 @@ function updateHint(){
               extra += " Pushes " + t.name + " back " + pv.moved + (pv.moved === 1 ? " tile." : " tiles.");
           }
         }
+        else if (sp.kind === "glyph" && !t && !OBSTACLES[key(hover.x,hover.y)] && !g)
+          extra = " Place the glyph here. An enemy who steps here takes " + sp.dmg[0] +
+                  " " + ELEMENTS[sp.element].label.toLowerCase() + " damage before resistance.";
+        else if (sp.kind === "summon" && !t && !OBSTACLES[key(hover.x,hover.y)])
+          extra = " Summon the turret here. It has 45 HP and shoots for 9 to 13 earth damage at the start of your turns.";
+        else if (sp.kind === "swap" && t && t !== u)
+          extra = " Swap places with " + t.name + "." +
+                  (glyphAt(t.x, t.y) && glyphAt(t.x, t.y).team !== u.team
+                    ? " You would land on an enemy glyph." : "") +
+                  (glyphAt(u.x, u.y) && glyphAt(u.x, u.y).team === t.team
+                    ? " " + t.name + " would land on your glyph." : "");
       }
     }
-    hint.innerHTML = "<b>" + sp.name + " picked.</b> Tap an orange tile to cast." + extra +
-                     " Tap a blue tile to move instead. Or tap Move to cancel.";
+    hint.innerHTML = "<b>" + sp.name + " picked.</b> Tap " + tileWord + " to cast." + extra +
+                     " Tap Move to cancel.";
     return;
   }
   if (hover){
     var reach = bfs(u, u.mp);
     var node = reach[key(hover.x, hover.y)];
     var t2 = unitAt(hover.x, hover.y);
+    var g2 = glyphAt(hover.x, hover.y);
     if (t2 && t2 !== u){
-      hint.innerHTML = "<b>" + t2.name + ".</b> " + t2.hp + " of " + t2.maxHp +
-                       " HP. Pick a spell to target them.";
+      hint.innerHTML = "<b>" + t2.name + ".</b> " + t2.role + ". " + t2.hp + " of " + t2.maxHp +
+                       " HP. Resistance: " + resSummary(t2) +
+                       (t2.isSummon ? "." : ". Lock " + (t2.lock||0) + ", dodge " + (t2.dodge||0) + ".") +
+                       " Pick a spell to target them.";
       return;
     }
     if (node && node.d > 0){
-      hint.innerHTML = "<b>Move here.</b> It costs " + node.d + " MP. You have " + u.mp + " MP.";
+      var path = pathTo(reach, hover.x, hover.y);
+      var threat = lockThreat(u, path);
+      hint.innerHTML = "<b>Move here.</b> It costs " + node.d + " MP. You have " + u.mp + " MP." +
+        (threat ? " <b>Locked by " + threat.enemy.name + ".</b> " + threat.chance +
+                  "% dodge chance. Fail and you lose 1 extra MP and 1 AP and stop after one tile." : "") +
+        (g2 && g2.team !== u.team ? " <b>Enemy glyph here.</b> Stepping here takes " + g2.dmg +
+                  " " + ELEMENTS[g2.element].label.toLowerCase() + " damage before resistance." : "");
+      return;
+    }
+    if (g2){
+      hint.innerHTML = "<b>" + g2.ownerName + "'s glyph.</b> " +
+        (g2.team === u.team ? "Safe for your heroes." :
+         "An enemy trap. Stepping here takes " + g2.dmg + " " +
+         ELEMENTS[g2.element].label.toLowerCase() + " damage before resistance.");
       return;
     }
     if (!OBSTACLES[key(hover.x, hover.y)] && u.mp > 0 &&
@@ -1699,16 +2331,34 @@ function updateHint(){
       }
     }
   }
+  var lockers = adjacentEnemies(u, u.x, u.y);
+  if (lockers.length && u.mp > 0){
+    lockers.sort(function(a,b){ return (b.lock||0) - (a.lock||0); });
+    hint.innerHTML = "<b>" + u.name + " is locked by " + lockers[0].name + ".</b> Moving away has a " +
+                     dodgeChance(u, lockers[0]) + "% dodge chance. Fail and you lose 1 extra MP and 1 AP. " +
+                     u.ap + " AP and " + u.mp + " MP left.";
+    return;
+  }
   if (u.mp <= 0){
     hint.innerHTML = "<b>" + u.name + " to act.</b> No MP left. Pick a spell or end the turn.";
     return;
   }
-  hint.innerHTML = "<b>" + u.name + " to act.</b> " + u.ap + " AP and " + u.mp +
+  hint.innerHTML = "<b>" + u.name + " to act.</b> " + u.role + ". " + u.ap + " AP and " + u.mp +
                    " MP left. Tap Move, then a blue tile. Or pick a spell.";
 }
 function pickSpell(sp){
   var u = active();
   if (busy || gameOver || u.team !== "hero") return;
+  if (sp.kind === "aura"){
+    selectedSpell = null;
+    castSpell(u, sp, u.x, u.y);
+    return;
+  }
+  if (sp.kind === "summon" && aliveTurret(u.key)){
+    addLog("Your turret is already out. It shoots at the start of your turn.");
+    updateHint();
+    return;
+  }
   selectedSpell = selectedSpell === sp ? null : sp;
   beep(selectedSpell ? 700 : 420, .07, "triangle", .035);
   updateUI();
@@ -1744,9 +2394,14 @@ canvas.addEventListener("click", async function(evt){
     var sp = selectedSpell;
     var validTarget = canCastAt(u, sp, t.x, t.y) && (sp.aoe ||
       (sp.kind === "heal" ? !!(target && target.team === "hero")
-                          : !!(target && target.team === "enemy")));
-    /* Tapping a reachable empty tile moves, even with a spell picked. */
-    if (!validTarget && node && node.d > 0 && !target){
+       : sp.kind === "glyph" ? !target && !OBSTACLES[key(t.x,t.y)] && !glyphAt(t.x,t.y)
+       : sp.kind === "summon" ? !target && !OBSTACLES[key(t.x,t.y)]
+       : sp.kind === "swap" ? !!(target && target !== u)
+       : !!(target && target.team === "enemy")));
+    /* Tapping a reachable empty tile moves, even with a damage or heal spell picked.
+       Glyph and summon spells use empty tiles, so they cast instead. */
+    if (!validTarget && node && node.d > 0 && !target &&
+        sp.kind !== "glyph" && sp.kind !== "summon"){
       selectedSpell = null;
       await moveUnit(u, t.x, t.y);
       return;
@@ -1769,6 +2424,21 @@ canvas.addEventListener("click", async function(evt){
     }
     if (sp.kind === "damage" && !sp.aoe && (!target || target.team !== "enemy")){
       addLog("Pick an enemy bot to hit. Or tap a blue tile to move.");
+      updateHint(); return;
+    }
+    if (sp.kind === "glyph" && (target || OBSTACLES[key(t.x,t.y)] || glyphAt(t.x,t.y))){
+      addLog("Pick an empty tile for the glyph. No fighter, object or glyph can be there.");
+      beep(200, .12, "square", .04);
+      updateHint(); return;
+    }
+    if (sp.kind === "summon" && (target || OBSTACLES[key(t.x,t.y)])){
+      addLog("Pick an empty tile for the turret.");
+      beep(200, .12, "square", .04);
+      updateHint(); return;
+    }
+    if (sp.kind === "swap" && (!target || target === u)){
+      addLog("Pick another fighter to swap places with.");
+      beep(200, .12, "square", .04);
       updateHint(); return;
     }
     await castSpell(u, sp, t.x, t.y);
@@ -1807,9 +2477,10 @@ canvas.addEventListener("contextmenu", function(evt){
 document.addEventListener("keydown", function(evt){
   if (!state || gameOver) return;
   var u = active();
-  if (evt.key >= "1" && evt.key <= "4" && u.team === "hero" && !busy){
+  if (evt.key >= "1" && evt.key <= "6" && u.team === "hero" && !busy){
     var sp = u.spells[+evt.key - 1];
-    if (sp && u.ap >= sp.ap && (u.cooldowns[sp.id]||0) === 0) pickSpell(sp);
+    var cost = (sp && sp.kind === "aura" && u.auraOn) ? 0 : (sp ? sp.ap : 99);
+    if (sp && u.ap >= cost && (u.cooldowns[sp.id]||0) === 0) pickSpell(sp);
   } else if (evt.key === " " && u.team === "hero"){
     evt.preventDefault(); endTurn();
   } else if (evt.key === "Escape"){
